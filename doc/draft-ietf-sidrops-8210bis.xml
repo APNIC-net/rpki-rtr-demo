@@ -2472,13 +2472,14 @@ Cache                         Router
             A client may be unable to apply PDUs only on receipt of an
             End of Data PDU, due e.g. to memory limitations.  An
             alternative implementation approach that a client can use
-            is to apply IP Prefix PDUs as a single group if their prefixes
-            are equal.  Since the mandatory ordering is such that
-            those PDUs will appear in sequence, and such groups will
-            generally be small, this should be easier for clients to
-            support.  A client that implements this approach is safe
-            with respect to all of the problems described in <xref
-            target="races" />.
+            is to apply IP Prefix PDUs as a single group where each
+            PDU has the same value for the flags field and the same
+            value for the initial IP address from the prefix.  Since
+            the mandatory ordering is such that those PDUs will appear
+            in sequence, and such groups will generally be small, this
+            should be easier for clients to support.  A client that
+            implements this approach is safe with respect to all of
+            the problems described in <xref target="races" />.
 
         </t>
 
@@ -3000,12 +3001,12 @@ Cache                         Router
         Cartwright-Cox, Ralph Covelli, Roman Danyliw, Rex Fernando,
         Richard Hansen, Martin Hoffmann, Paul Hoffman, Fabian Holler,
         Russ Housley, Claudio Jeker, Serge Krier, Yann Luo, Pradosh
-        Mohapatra, Keyur Patel, David Mandelberg, Sandy Murphy, Robert
-        Raszuk, Andreas Reuter, Thomas Schmidt, John Scudder, Job
-        Snijders, Kotikalapudi Sriram, Ruediger Volk, Matthias
-        Waehlisch, David Ward, and Peter Yee. Particular thanks go to
-        Hannes Gredler for showing us the dangers of unnecessary
-        fields.
+        Mohapatra, Keyur Patel, David Mandelberg, Sandy Murphy, Burak
+        Oktenli, Robert Raszuk, Andreas Reuter, Thomas Schmidt, John
+        Scudder, Job Snijders, Kotikalapudi Sriram, Ruediger Volk,
+        Matthias Waehlisch, David Ward, and Peter Yee. Particular
+        thanks go to Hannes Gredler for showing us the dangers of
+        unnecessary fields.
       </t>
       <t>
         No doubt this list is incomplete.  We apologize to any

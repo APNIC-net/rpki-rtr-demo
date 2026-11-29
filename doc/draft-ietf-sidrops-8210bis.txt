@@ -2221,19 +2221,19 @@ Internet-Draft           RPKI-to-Router Protocol           November 2026
    A client may be unable to apply PDUs only on receipt of an End of
    Data PDU, due e.g. to memory limitations.  An alternative
    implementation approach that a client can use is to apply IP Prefix
-   PDUs as a single group if their prefixes are equal.  Since the
-   mandatory ordering is such that those PDUs will appear in sequence,
-   and such groups will generally be small, this should be easier for
-   clients to support.  A client that implements this approach is safe
-   with respect to all of the problems described in Section 11.1.
+   PDUs as a single group where each PDU has the same value for the
+   flags field and the same value for the initial IP address from the
+   prefix.  Since the mandatory ordering is such that those PDUs will
+   appear in sequence, and such groups will generally be small, this
+   should be easier for clients to support.  A client that implements
+   this approach is safe with respect to all of the problems described
+   in Section 11.1.
 
    A client that is unable to apply PDUs only on receipt of an End of
    Data PDU, and also unable to implement the alternative implementation
    approach described in this section, will be at risk of encountering
    the problems described in Section 11.1.  While such problems will
    generally be transient because a subsequent PDU received during the
-   same synchronisation attempt should act to rectify the problem, there
-   is a risk that those PDUs are not received due to an error during the
 
 
 
@@ -2242,6 +2242,8 @@ Bush, et al.               Expires 2 June 2027                 [Page 40]
 Internet-Draft           RPKI-to-Router Protocol           November 2026
 
 
+   same synchronisation attempt should act to rectify the problem, there
+   is a risk that those PDUs are not received due to an error during the
    synchronisation attempt.  In that scenario, clients SHOULD revert the
    application of any PDUs received during the failed synchronisation
    attempt.
@@ -2287,8 +2289,6 @@ Internet-Draft           RPKI-to-Router Protocol           November 2026
    operations.  CA operators in this situation should consider managing
    all such RPKI objects within a single CA, though, to avoid the
    problems that arise here.
-
-
 
 
 
@@ -2814,11 +2814,11 @@ Acknowledgements
    Covelli, Roman Danyliw, Rex Fernando, Richard Hansen, Martin
    Hoffmann, Paul Hoffman, Fabian Holler, Russ Housley, Claudio Jeker,
    Serge Krier, Yann Luo, Pradosh Mohapatra, Keyur Patel, David
-   Mandelberg, Sandy Murphy, Robert Raszuk, Andreas Reuter, Thomas
-   Schmidt, John Scudder, Job Snijders, Kotikalapudi Sriram, Ruediger
-   Volk, Matthias Waehlisch, David Ward, and Peter Yee. Particular
-   thanks go to Hannes Gredler for showing us the dangers of unnecessary
-   fields.
+   Mandelberg, Sandy Murphy, Burak Oktenli, Robert Raszuk, Andreas
+   Reuter, Thomas Schmidt, John Scudder, Job Snijders, Kotikalapudi
+   Sriram, Ruediger Volk, Matthias Waehlisch, David Ward, and Peter Yee.
+   Particular thanks go to Hannes Gredler for showing us the dangers of
+   unnecessary fields.
 
    No doubt this list is incomplete.  We apologize to any contributor
    whose name we missed.
