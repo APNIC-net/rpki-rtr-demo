@@ -7,7 +7,7 @@
 <?rfc compact="yes"?>
 <?rfc subcompact="no"?>
 
-<rfc category="std" docName="draft-ietf-sidrops-8210bis-29"
+<rfc category="std" docName="draft-ietf-sidrops-8210bis-30"
      updates="8210"
      submissionType="IETF" ipr="trust200902" version="2" consensus="yes">
 
@@ -71,7 +71,7 @@
 
     <section anchor="Intro" title="Introduction">
       <t>
-        In order to verifiably validate the origin Autonomous Systems
+        In order to validate the origin Autonomous Systems
         (ASes) and AS paths of BGP announcements <xref
         target="RFC4271" />, routers need a simple but reliable
         mechanism to receive cryptographically validated Resource
