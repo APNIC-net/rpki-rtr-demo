@@ -8,6 +8,7 @@
 <?rfc subcompact="no"?>
 
 <rfc category="std" docName="draft-ietf-sidrops-8210bis-29"
+     updates="8210"
      submissionType="IETF" ipr="trust200902" version="2" consensus="yes">
 
   <front>
@@ -60,7 +61,7 @@
       <t>
         This document describes version 2 of the RPKI-to-Router
         protocol. RFC 6810 describes version 0 while RFC 8210
-        describes version 1.  This document is compatible with both.
+        describes version 1.
       </t>
     </abstract>
 
@@ -3001,12 +3002,12 @@ Cache                         Router
         Cartwright-Cox, Ralph Covelli, Roman Danyliw, Rex Fernando,
         Richard Hansen, Martin Hoffmann, Paul Hoffman, Fabian Holler,
         Russ Housley, Claudio Jeker, Serge Krier, Yann Luo, Pradosh
-        Mohapatra, Keyur Patel, David Mandelberg, Sandy Murphy, Burak
-        Oktenli, Robert Raszuk, Andreas Reuter, Thomas Schmidt, John
-        Scudder, Job Snijders, Kotikalapudi Sriram, Ruediger Volk,
-        Matthias Waehlisch, David Ward, and Peter Yee. Particular
-        thanks go to Hannes Gredler for showing us the dangers of
-        unnecessary fields.
+        Mohapatra, Keyur Patel, David Mandelberg, Sandy Murphy, Yoav
+        Nir, Burak Oktenli, Robert Raszuk, Andreas Reuter, Thomas
+        Schmidt, John Scudder, Job Snijders, Kotikalapudi Sriram,
+        Ruediger Volk, Matthias Waehlisch, David Ward, and Peter Yee.
+        Particular thanks go to Hannes Gredler for showing us the
+        dangers of unnecessary fields.
       </t>
       <t>
         No doubt this list is incomplete.  We apologize to any
