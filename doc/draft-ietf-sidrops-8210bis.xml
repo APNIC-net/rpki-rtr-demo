@@ -2951,9 +2951,9 @@ Cache                         Router
           <author fullname="IANA"></author>
         </front>
       </reference>
-      <reference anchor="X.690" target="[https://itu.int/rec/T-REC-X.680-202102-I/en](https://www.itu.int/rec/T-REC-X.690-202102-I/en)">
+      <reference anchor="X.690" target="https://www.itu.int/rec/T-REC-X.690-202102-I/en">
         <front>
-          <title>Information technology - ASN.1 encoding rules: Specification of Basic Encoding Rules (BER), Canonical Encoding Rules (CER) and Distinguished Encoding Rules (DER)</title>
+          <title>X.690 : Information technology - ASN.1 encoding rules: Specification of Basic Encoding Rules (BER), Canonical Encoding Rules (CER) and Distinguished Encoding Rules (DER)</title>
           <author initials="" surname="ITU-T">                                                                                                                                                             <organization/>
           </author>
           <date year="2021" month="February"/>
