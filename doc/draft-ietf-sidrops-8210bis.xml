@@ -2856,8 +2856,6 @@ Cache                         Router
 
       </t>
       <t><list style="none" spacing="compact">
-        <t>Remove the "Unassigned" entry.</t>
-        <t>Remove the "Reserved" entry.</t>
         <t>Add the following entries to the table, each with this
         document as the reference:
 
@@ -2871,8 +2869,6 @@ Cache                         Router
 	     11   Ordering Error
 	     12   Cache Restart
 	     13   Cache Shutdown
-	 14-254   Unassigned
-	    255   Reserved
         </artwork>
       </figure></t>
 
