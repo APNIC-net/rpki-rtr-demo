@@ -2881,9 +2881,30 @@ Cache                         Router
       <t>
         The "rpki-rtr-pdu" registry <xref target="iana-pdu"/> under
         the "Resource Public Key Infrastructure (RPKI)" registry group
-        <xref target="iana-rpki" /> should be updated such that each
-        current reference to "RFC-ietf-sidrops-8210bis-10" should be
-        changed to refer to this document.
+        <xref target="iana-rpki" /> has been updated as follows:
+
+      <figure>
+        <artwork>
+           Protocol   PDU
+           Version    Type  Description
+           --------   ----  ---------------
+              0-2       0   Serial Notify
+              0-2       1   Serial Query
+              0-2       2   Reset Query
+              0-2       3   Cache Response
+              0-2       4   IPv4 Prefix
+              0-2       5   Unassigned
+              0-2       6   IPv6 Prefix
+              0-2       7   End of Data
+              0-2       8   Cache Reset
+              1-2       9   Router Key
+              0-2      10   Error Report
+              0-1      11   Reserved
+               2       11   ASPA
+              0-2     255   Reserved
+        </artwork>
+      </figure>
+
       </t>
 
     </section>
