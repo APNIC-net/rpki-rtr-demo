@@ -189,7 +189,7 @@
             successor.  Relying Party software is used to gather and
             validate the distributed data of the RPKI into a cache.
             Trusting this cache further is a matter between the
-            provider of the cache and a Relying Party.
+            provider of the cache and the clients of the cache.
           </t>
           <t hangText="Serial Number:">
             A 32-bit unsigned integer which wraps from 2^32-1 to 0.
@@ -234,9 +234,9 @@
           </t>
           <t hangText="Local Caches:">
             Local caches are a local set of one or more collected and
-            verified caches of RPKI data.  A Relying Party, e.g., router
-            or other client, MUST have a trust relationship with, and a
-            trusted transport channel to, any cache(s) it uses.
+            verified caches of RPKI data.  A router or similar client
+            MUST have a trust relationship with, and a trusted
+            transport channel to, any cache(s) it uses.
           </t>
           <t hangText="Routers:">
             A router fetches data from a local cache using the protocol
@@ -265,13 +265,14 @@
         on their caches and the Global RPKI.
       </t>
       <t>
-	A Validated ROA Payload (VRP, see <xref target="RFC6811"/>) is
-	effective if it is in the fetched set from any of the currently
-	preferred caches.  Therefore, a VRP takes effect on the router
-	when the first cache serves that VRP, and the VRP is in effect
-	until the last cache withdraws that VRP.  Thus, in a global
-	sense, the effect of a VRP announcement propagates more quickly
-	than a withdrawal.
+        The router loads validated objects (Validated ROA Payloads,
+        VRP, <xref target="RFC6811" />) from caches into local
+        storage. A VRP is effective if it is in the fetched set from
+        any of the currently preferred caches.  Therefore, a VRP takes
+        effect on the router when the first cache serves that VRP, and
+        the VRP is in effect until the last cache withdraws that VRP.
+        Thus, in a global sense, the effect of a VRP announcement
+        propagates more quickly than a withdrawal.
       </t>
       <t>
         Periodically, the router sends a Serial Query to the cache
@@ -279,7 +280,8 @@
         received data from that cache, i.e., the router's current Serial
         Number for that cache, in the form of a Serial Query.  When a
         router establishes a new session with a cache or wishes to reset
-        a current relationship, it sends a Reset Query.
+        a current relationship, it sends a Reset Query to request the
+        full current database.
       </t>
       <t>
         The cache responds to the Serial Query with all data changes
@@ -302,11 +304,11 @@
         received End of Data PDU.
       </t>
       <t>
-        When the cache updates its database, it sends a Notify PDU to
-        every currently connected router.  This is a hint that now would
-        be a good time for the router to poll for an update, but it is
-        only a hint.  The protocol requires the router to poll for
-        updates periodically in any case.
+        When the cache has completed updating its database, it sends a
+        Serial Notify PDU to every currently connected router.  This
+        is a hint that now would be a good time for the router to poll
+        for an update, but it is only a hint.  The protocol requires
+        the router to poll for updates periodically in any case.
       </t>
       <t>
         Strictly speaking, a router could track a cache simply by
@@ -428,10 +430,13 @@
               example, the Cache Response may tell the router to drop
               a record which the router does not hold or may tell the
               router to add a record which the router already has.  In
-              such cases, a router will detect the error and reset the
-              session.  The one case in which the router may stay out
-              of sync is when nothing in the Cache Response
-              contradicts any data currently held by the router.
+              such cases, a router can detect the error (see e.g.
+              <xref target="ipv4" />).  If that happens, the router
+              also terminates the session, due to
+              the error being fatal (see <xref target="errorcodes"
+              />).  The one case in which the router may stay out of
+              sync is when nothing in the Cache Response contradicts
+              any data currently held by the router.
             </t>
             <t>
               Using persistent storage for the Session ID or a
@@ -451,12 +456,16 @@
               </list>
             </t>
             <t hangText="Length:">
-              A 32-bit unsigned integer which has as its value the count
-              of the octets in the entire PDU, including the 8 octets of
-              header which includes the Length field.  This length MUST
-              NOT exceed 65,535 octets.  Note that BGP speakers already
-              need the capability to handle messages of this size, see
-              <xref target="RFC8654"/>.
+              A 32-bit unsigned integer which has as its value the
+              count of the octets in the entire PDU, including the 8
+              octets of header which includes the Length field.  This
+              length MUST NOT exceed 65,535 octets.  If a router or a
+              cache receives a PDU with a length in excess of that
+              value, the router or cache MUST respond with an
+              Error Report PDU with Error Code 0 ("Corrupt Data").
+              Note that BGP speakers already need the capability to
+              handle messages of this size, see <xref
+              target="RFC8654"/>.
             </t>
             <t hangText="Flags:">
               An 8-bit binary field, with the lowest-order bit being 1
@@ -595,6 +604,13 @@
           MUST simply ignore the Serial Notify PDU, even if the
           Serial Notify PDU is for an unexpected protocol version.
           See <xref target="version"/> for details.
+        </t>
+        <t>
+          Depending on the number of routers a given cache is
+          supporting, it may not be prudent to send Serial Notify PDUs
+          to all connected routers as soon as new data is received.
+          Implementations SHOULD support alternative approaches here,
+          such as specifying a rate at which these PDUs may be sent.
         </t>
 
       </section>
@@ -846,9 +862,12 @@
           no more data for the request.
         </t>
         <t>
-          The Session ID and Protocol Version MUST be the same as that of
-          the corresponding Cache Response which began the (possibly null)
-          sequence of payload PDUs.
+          The Session ID and Protocol Version MUST be the same as that
+          of the corresponding Cache Response which began the
+          (possibly null) sequence of payload PDUs.  If these values
+          do not match those from the relevant Cache Response, the router
+          MUST respond with an Error Report PDU with Error Code 0
+          ("Corrupt Data").
         </t>
         <t>
           The Refresh Interval, Retry Interval, and Expire Interval
@@ -1214,7 +1233,7 @@
         </figure>
 
 	<t>
-	  The ASPA PDU supports <xref
+	  This PDU carries ASPA information, per <xref
 	  target="I-D.ietf-sidrops-aspa-profile"/>.
 	</t>
         <t>
@@ -1229,15 +1248,6 @@
           There are zero or more 32-bit Provider Autonomous System
           Number fields in increasing numeric order.
         </t>
-	<t>
-          The router MUST see at most one ASPA PDU from a particular
-          cache for a particular Customer ASN active at any time.  As
-          a number of conditions in the global RPKI may present
-          multiple valid ASPA RPKI records for a single customer to a
-          particular RP cache, this places a burden on the cache to
-          form the union of multiple ASPA records it has received from
-          the global RPKI into one ASPA PDU.
-	</t>
 
         <t>
 
@@ -1278,6 +1288,16 @@
           to these requirements.
 
         </t>
+
+	<t>
+          A number of conditions in the global RPKI may present
+          multiple valid ASPA RPKI records for a single customer to a
+          particular RP cache.  A cache must handle such situations by
+          taking the set of ASPA RPKI records it has received for a
+          given Customer ASN, and then constructing a single PDU which
+          represents the union of those records.  See generally <xref
+          target="I-D.ietf-sidrops-aspa-profile" section="5.2" />.
+	</t>
 
 	<t>
           If the announce/withdraw flag is set to 0 in an ASPA PDU,
@@ -1385,8 +1405,11 @@
         Retry Interval, above.
       </t>
       <t>
-        Caches MUST set Expire Interval to a value larger than both the
-        Refresh Interval and the Retry Interval.
+        Caches MUST set Expire Interval to a value larger than both
+        the Refresh Interval and the Retry Interval.  If a router
+        receives an End Of Data PDU that does not comply with this
+        requirement, the router MUST send an Error Report PDU with
+        Error Code 0 ("Corrupt Data").
       </t>
     </section>
 
@@ -1569,7 +1592,7 @@ Cache                         Router
           </artwork>
         </figure>
         <t>
-          The cache SHOULD send a Notify PDU with its current
+          The cache SHOULD send a Serial Notify PDU with its current
           Serial Number when the cache's serial changes, with the
           expectation that the router MAY then issue a Serial Query
           earlier than it otherwise might.  This is analogous to DNS
@@ -1578,7 +1601,7 @@ Cache                         Router
         </t>
         <t>
           When the transport layer is up and either a timer has gone
-          off in the router or the cache has sent a Notify PDU, the router
+          off in the router or the cache has sent a Serial Notify PDU, the router
           queries for new data by sending a Serial Query, and the cache
           sends all data newer than the serial in the Serial Query.
         </t>
@@ -1675,8 +1698,9 @@ Cache                         Router
 
         <t>
 
-      The cache MUST send a "Cache Restart" error report to connected
-      client routers when two conditions are met:
+      The cache MUST send an Error Report PDU with Error Code 12
+      ("Cache Restart") to connected client routers when two
+      conditions are met:
 
         </t>
 
@@ -1716,8 +1740,11 @@ Cache                         Router
       <section anchor="shutdown" title="Cache Shutdown">
 
         <t>
-      The cache MUST send a "Cache Shutdown" error report to connected
-      client routers when two conditions are met:
+
+      The cache MUST send an Error Report PDU with Error Code 13
+      ("Cache Shutdown") to connected client routers when two
+      conditions are met:
+
         </t>
 
         <t><list style="symbols">
@@ -1821,37 +1848,39 @@ Cache                         Router
 
       <t><list style="symbols">
       <t>
-        Caches and routers SHOULD use TCP-AO transport
-        <xref target="RFC5925"/> over the rpki-rtr port (323).
+        TCP-AO transport <xref target="RFC5925"/> over the rpki-rtr
+        port (323).
       </t>
       <t>
-        Caches and routers MAY use Secure Shell version 2 (SSHv2) transport
-        <xref target="RFC4252"/> using the normal SSH port (22).  For an
+        Secure Shell version 2 (SSHv2) transport
+        <xref target="RFC4252"/> over the normal SSH port (22).  For an
         example, see <xref target="SSH"/>.
       </t>
       <t>
-        Caches and routers MAY use TCP MD5 transport <xref
-        target="RFC2385"/> using the rpki-rtr port (323) if no other protected
-        transport is available.  Note that TCP MD5 has been obsoleted by
+        TCP over IPsec transport
+        <xref target="RFC4301"/> over the rpki-rtr port (323).
+      </t>
+      <t>
+        Transport Layer Security (TLS)
+        transport <xref target="RFC9846"/> over the rpki-rtr-tls port
+        (324); see <xref target="IANA"/>.  
+      </t>
+      <t>
+        TCP MD5 transport <xref
+        target="RFC2385"/> over the rpki-rtr port (323).  Note that
+        TCP MD5 has been obsoleted by
         TCP-AO <xref target="RFC5925"/>.
       </t>
-      <t>
-        Caches and routers MAY use TCP over IPsec transport
-        <xref target="RFC4301"/> using the rpki-rtr port (323).
-      </t>
-      <t>
-
-        Caches and routers MAY use Transport Layer Security (TLS)
-        transport <xref target="RFC9846"/> using port rpki-rtr-tls
-        (324); see <xref target="IANA"/>.  When using TLS, the
-        recommendations from <xref target="BCP195"/> MUST be followed,
-        and TLS 1.3 MUST be used by default (though TLS 1.2 MAY also
-        be used).  Note that earlier versions of the rpki-rtr protocol
-        implicitly permitted the use of TLS versions 1.0, 1.1, and
-        1.2.
+    </list>
 
       </t>
-    </list></t>
+
+      <t>
+        Of these more protected protocols, caches and routers SHOULD
+        use TCP-AO transport if possible, and similarly SHOULD avoid
+        TCP MD5 if it is possible to use one of the other options
+        instead.
+      </t>
 
       <section anchor="SSH" title="SSH Transport">
         <t>
@@ -1893,6 +1922,15 @@ Cache                         Router
       </section>
 
       <section title="TLS Transport">
+
+        <t>
+          When using TLS, the recommendations from <xref
+          target="BCP195"/> MUST be followed, and TLS 1.3 MUST be used
+          by default (though TLS 1.2 MAY also be used).  Note that
+          earlier versions of the rpki-rtr protocol implicitly permitted
+          the use of TLS versions 1.0, 1.1, and 1.2.
+        </t>
+
         <t>
           Client routers using TLS transport MUST present client-side
           certificates to authenticate themselves to the cache in
