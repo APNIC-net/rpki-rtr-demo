@@ -183,38 +183,37 @@
             RPKI are published.  See <xref target="RFC6481"/>.
           </t>
           <t hangText="Cache:">
-            A Cache, AKA Relying Party Cache, is a coalesced copy of the
-            published Global RPKI data, periodically fetched or
-            refreshed, directly or indirectly, using the rsync protocol
-            <xref target="RFC5781"/> or some successor.  Relying Party
-            software is used to gather and validate the distributed data
-            of the RPKI into a cache.  Trusting this cache further is a
-            matter between the provider of the cache and a Relying
-            Party.
+            A coalesced copy of the published Global RPKI data,
+            periodically fetched or refreshed, directly or indirectly,
+            using the rsync protocol <xref target="RFC5781"/> or some
+            successor.  Relying Party software is used to gather and
+            validate the distributed data of the RPKI into a cache.
+            Trusting this cache further is a matter between the
+            provider of the cache and a Relying Party.
           </t>
           <t hangText="Serial Number:">
-            "Serial Number" is a 32-bit unsigned integer which wraps
-            from 2^32-1 to 0.  See <xref target="RFC1982"/> on DNS
-            Serial Number Arithmetic for too much detail on serial
-            number wrapping.  The Serial Number denotes the logical
-            version of a cache.  A cache increments the value when it
-            successfully updates its data from a parent cache or from
-            primary RPKI data.  A Serial Number has no correspondence
-            between different caches or different protocol versions,
-            nor need it be maintained across resets of the cache.
+            A 32-bit unsigned integer which wraps from 2^32-1 to 0.
+            See <xref target="RFC1982"/> on DNS Serial Number
+            Arithmetic for too much detail on serial number wrapping.
+            The Serial Number denotes the logical version of a cache.
+            A cache increments the value when it successfully updates
+            its data from a parent cache or from primary RPKI data.  A
+            Serial Number has no correspondence between different
+            caches or different protocol versions, nor need it be
+            maintained across resets of the cache.
           </t>
           <t hangText="Session ID:">
-            When a cache starts a new Sequence Number space,
-            (which might be caused by, for example, restart with loss
-            of data) it generates a new Session ID to uniquely
-            identify that space. This allows a router to resume a
-            session after a transport connection failure without
-            invalidating the router's data store, as the use of the
-            Session ID assures the router that the Serial Numbers it
-            uses correspond to those used by the cache.
+            A unique identifer for a Serial Number space.  Generated
+            by the cache when it initiates such a space (which might
+            be caused by, for example, restart with loss of data).
+            This allows a router to resume a session after a transport
+            connection failure without invalidating the router's data
+            store, as the use of the Session ID assures the router
+            that the Serial Numbers it uses correspond to those used
+            by the cache.
           </t>
           <t hangText="Payload PDU:">
-            A payload PDU is a protocol message which contains data for
+            A protocol message which contains data for
             use by the router, as opposed to a PDU which conveys the
             control messages of this protocol.  IPv4/IPv6 Prefixes, Router
             Keys, and ASPAs are examples of payload PDUs.
@@ -585,8 +584,9 @@
           to expire.
         </t>
         <t>
-          Serial Notify is the only message that the cache MAY send
-          that is not in response to a message from the router.
+          Aside from Cache Restart and Cache Shutdown, Serial Notify
+          is the only message that the cache MAY send that is not in
+          response to a message from the router.
         </t>
         <t>
           If the router receives a Serial Notify PDU during the
@@ -935,7 +935,7 @@
         </t>
         <t>
           The Arbitrary Text field is optional; if not present, the
-          Length of Arbitrary text field MUST be zero.  If Arbitrary
+          Length of Arbitrary Text field MUST be zero.  If Arbitrary
           Text is present, it MUST be a string in UTF-8 encoding (see
           <xref target="RFC3629"/>) in the Queen's English.
         </t>
@@ -1238,14 +1238,7 @@
           form the union of multiple ASPA records it has received from
           the global RPKI into one ASPA PDU.
 	</t>
-	<t>
-          Receipt of an ASPA PDU announcement with the
-          announce/withdraw flag set to 1 when the router already has
-          an ASPA PDU with the same Customer ASN from that cache
-          replaces the previous one.  The cache MUST deliver the
-          complete data of the ASPA record(s) of a Customer ASN in a
-          single ASPA PDU.
-	</t>
+
         <t>
 
           For the ASPA PDU, the announce/withdraw flag is set to 1 to
@@ -1265,11 +1258,16 @@
             </t>
 
             <t>
-              not include AS0 alongside other Provider ASNs; and
+              not include AS0 alongside other Provider ASNs;
             </t>
 
             <t>
-              not include duplicate Provider ASNs.
+              not include duplicate Provider ASNs; and
+            </t>
+
+            <t>
+              not include the Customer ASN as one of the Provider
+              ASNs.
             </t>
           </list></t>
 
@@ -1289,6 +1287,31 @@
           MUST remove the entire ASPA record from that cache for that
           Customer AS.
         </t>
+
+	<t>
+          Receipt of an ASPA PDU announcement with the
+          announce/withdraw flag set to 1 when the router already has
+          an ASPA PDU with the same Customer ASN from that cache
+          replaces the previous one.  The cache MUST deliver the
+          complete data of the ASPA record(s) of a Customer ASN in a
+          single ASPA PDU.
+        </t>
+
+        <t>
+          If the cache is unable to deliver for a given Customer ASN
+          the complete set of data in a single ASPA PDU, due to the
+          number of Provider ASNs being sufficiently large that the
+          PDU size limit would be breached, it MUST NOT send for that
+          Customer ASN any ASPA PDU with the announce/withdraw flag
+          set to 1.  Additionally, if the cache has previously sent an
+          ASPA PDU for this Customer ASN, and the last such ASPA PDU
+          had the announce/withdraw flag set to 1, the cache MUST send
+          for this Customer ASN an ASPA PDU with the announce/withdraw
+          flag set to 0.  This corresponds to the behaviour documented
+          in <xref target="I-D.ietf-sidrops-aspa-profile"/>, where
+          implementations must avoid using potentially incomplete
+          lists of Provider ASNs.
+	</t>
 
       </section>
 
@@ -1634,36 +1657,19 @@ Cache                         Router
           cache is still [re]building its database.
         </t>
         <t>
-          When a router receives this kind of error, the router
-          SHOULD attempt to connect to any other caches in its cache
-          list, in preference order.  If no other caches are
-          available, the router MUST issue periodic Reset Queries
-          until it gets a new usable load from the cache; maybe once a
-	  minute or less frequently so as not to DoS the cache.
+          When a router receives this kind of error, the router SHOULD
+          attempt to connect to any other caches in its cache list, in
+          preference order.  If no other caches are available, the
+          router MUST issue periodic Reset Queries until it gets a new
+          usable load from the cache.  To avoid placing undue pressure
+          on a given cache, a router SHOULD not issue such queries more
+          frequently than once per minute.
         </t>
       </section>
 
-      <section anchor="invalid-request" title="Invalid Request">
-        <t>
+    </section>
 
-            The only valid PDU types that a router may send to a cache
-            are Serial Query, Reset Query, and Error Report.  If a
-            router sends a PDU of some other type to the cache, the
-            cache responds with an Error Report PDU with Error Code 3
-            ("Invalid Request").
-
-        </t>
-      </section>
-
-      <section anchor="invalid-response" title="Invalid Response">
-        <t>
-
-            If a router receives from the cache a PDU of an unknown
-            type, the router responds with an Error Report PDU with
-            Error Code 5 ("Unsupported PDU Type").
-
-        </t>
-      </section>
+    <section anchor="restart-and-shutdown" title="Cache Restart and Shutdown">
 
       <section anchor="restart" title="Cache Restart">
 
@@ -1677,9 +1683,11 @@ Cache                         Router
         <t><list style="symbols">
         <t>the cache is about to become unavailable to connected client
           routers; and</t>
-        <t>the operator intends to make the cache available again
-          within the time required for the connected clients to avoid
-          reaching the end of the Expire Interval.</t>
+        <t>the operator signals to the cache in some
+        implementation-specific manner that it intends to make the
+        cache available again within the time required for the
+        connected clients to avoid reaching the end of the Expire
+        Interval.</t>
           </list>
           </t>
 
@@ -1759,13 +1767,21 @@ Cache                         Router
         the chosen transport protocol.
       </t>
       <t>
-	Should the cache or the router experience a transport stall
-	(e.g., the peer advertised a TCP RCV.WND
-	<xref target="RFC9293"/> of zero) for longer than three times
-	the Retry Interval (a la BGP's hold timer being three times the
-	keepalive interval), an Error Report PDU with Error Code 10
-        ("Transport Failure") SHOULD be sent and the transport session
-        SHOULD be terminated.
+
+        Should the cache or the router experience a transport stall
+        for longer than three times the Retry Interval (a la BGP's
+        hold timer being three times the keepalive interval), an Error
+        Report PDU with Error Code 10 ("Transport Failure") SHOULD be
+        sent and the transport session SHOULD be terminated.  An
+        example situation where the Error Report PDU would not be sent
+        is where the peer is not accepting any further communication
+        (e.g., the peer advertised a TCP RCV.WND <xref
+        target="RFC9293"/> of zero).  An example situation where the
+        Error Report PDU would not be sent and the transport session
+        would not be terminated is where the problem is observed by a
+        router, and the peer is the only configured cache for that
+        router.
+ 
       </t>
       <t>
 	A cache SHOULD NOT use a separate TCP segment for each PDU, but
@@ -1824,11 +1840,16 @@ Cache                         Router
         <xref target="RFC4301"/> using the rpki-rtr port (323).
       </t>
       <t>
+
         Caches and routers MAY use Transport Layer Security (TLS)
         transport <xref target="RFC9846"/> using port rpki-rtr-tls
         (324); see <xref target="IANA"/>.  When using TLS, the
-        recommendations from <xref
-	target="BCP195"/> MUST be followed.
+        recommendations from <xref target="BCP195"/> MUST be followed,
+        and TLS 1.3 MUST be used by default (though TLS 1.2 MAY also
+        be used).  Note that earlier versions of the rpki-rtr protocol
+        implicitly permitted the use of TLS versions 1.0, 1.1, and
+        1.2.
+
       </t>
     </list></t>
 
@@ -1941,8 +1962,8 @@ Cache                         Router
           128 bits.
         </t>
         <t>
-          Key rollover with TCP MD5 is problematic.  Cache servers
-          SHOULD support <xref target="RFC4808"/>.
+          Key rollover with TCP MD5 is problematic.  <xref
+          target="RFC4808"/> describes the issue and some mitigations.
         </t>
       </section>
 
@@ -1970,16 +1991,17 @@ Cache                         Router
       </t>
       <t>
         A router may be configured to peer with a selection of caches,
-        and a cache may be configured to support a selection of routers.
-        Each must have the name of, and authentication data for, each
-        peer.  In addition, in a router, this list has a non-unique
-        preference value for each cache.  This preference is intended
-        to be based on proximity, a la RTT, not trust, preferred belief,
-        et cetera.  The client router attempts to establish a session
-        with each potential serving cache in preference order and then
-        starts to load data from the most preferred cache to which it
-        can connect and authenticate.  The router's list of caches has
-        the following elements:
+        and a cache may be configured to support a selection of
+        routers.  Each must have the name of, and authentication data
+        for, each peer.  In addition, in a router, this list has a
+        non-unique preference value for each cache.  This preference
+        is intended to be based on proximity, as approximated by RTT,
+        not trust, preferred belief, et cetera.  The client router
+        attempts to establish a session with each potential serving
+        cache in preference order and then starts to load data from
+        the most preferred cache to which it can connect and
+        authenticate.  The router's list of caches has the following
+        elements:
         <list style="hanging">
           <t hangText="Preference:">
             An unsigned integer denoting the router's preference to
@@ -2184,7 +2206,7 @@ Cache                         Router
             When using PDU values as integers for ordering
             comparisons, implementors should ensure that each value
             being used in a comparison is not inadvertently encoded
-            using little-endian bit order, since such an encoding will
+            using little-endian byte order, since such an encoding will
             lead to incorrect results.
 
         </t>
@@ -2654,8 +2676,11 @@ Cache                         Router
             previously held (reboot, network partition, et cetera).
           </t>
           <t hangText="3: Invalid Request (fatal):">
-            The cache believes the client's request to be
-            invalid.
+            The only valid PDU types that a router may send to a cache
+            are Serial Query, Reset Query, and Error Report.  If a
+            router sends a PDU of some other type to the cache, the
+            cache responds with an Error Report PDU with this error
+            code.
           </t>
           <t hangText="4: Unsupported Protocol Version (non-fatal):">
             The Protocol Version is not known by the receiver of the
@@ -2663,7 +2688,9 @@ Cache                         Router
             learned need not be flushed.
           </t>
           <t hangText="5: Unsupported PDU Type (fatal):">
-            The PDU Type is not known by the receiver of the PDU.
+            If a router receives from the cache a PDU of an unknown
+            type, the router responds with an Error Report PDU with
+            this error code.
           </t>
           <t hangText="6: Withdrawal of Unknown Record (fatal):">
             The received PDU has Flag=0, but a matching record ({Prefix,
@@ -2687,7 +2714,7 @@ Cache                         Router
             The received ASPA PDU has an incorrect list of Provider
 	    Autonomous System Numbers.
           </t>
-          <t hangText="10: Transport Failure (fatal):">
+          <t hangText="10: Transport Failure (non-fatal):">
 	    An error such as a stall (see <xref target="Transport"/>) or
 	    other transport layer failure occurred.
           </t>
@@ -2766,14 +2793,13 @@ Cache                         Router
             transport can be lightly protected.
           </t>
           <t>
-            However, this protocol assumes that the routers
-            cannot do the validation cryptography.  Hence, the last
-            link, from cache to router, SHOULD be secured by server
+            However, this protocol assumes that the routers cannot do
+            the validation cryptography.  Hence, the last link, from
+            cache to router, SHOULD be secured by server
             authentication and transport-level security to prevent
-            on-path attacks; though it might not be.  Not
-            using transport security is dangerous, as server
-            authentication and transport have very different threat
-            models than object security.
+            on-path attacks.  Not using transport security is
+            dangerous, as server authentication and transport have
+            very different threat models than object security.
           </t>
           <t>
             So, the strength of the trust relationship and the transport
@@ -2781,15 +2807,16 @@ Cache                         Router
             betting your routing on this.
           </t>
           <t>
-            While we cannot say the cache must be on the same LAN, if
-            only due to the issue of an enterprise wanting to offload the
-            cache task to their upstream ISP(s), locality, trust, and
-            control are critical issues here.  The cache(s) really
-            SHOULD be as close, in the sense of controlled and protected
-            (against DDoS, MITM) transport, to the router(s) as possible.
-            It also SHOULD be topologically close so that a minimum of
-            validated routing data are needed to bootstrap a router's access
-            to a cache.
+            While this specification cannot mandate that the cache be
+            on the same LAN, if only due to the issue of an enterprise
+            wanting to offload the cache task to their upstream
+            ISP(s), locality, trust, and control are critical issues
+            here.  The cache(s) really should be as close, in the
+            sense of controlled and protected (against DDoS, MITM)
+            transport, to the router(s) as possible.  It also SHOULD
+            be topologically close so that a minimum of validated
+            routing data are needed to bootstrap a router's access to
+            a cache.
           </t>
           <t>
             Authenticating transport protocols (i.e., not raw TCP) will
@@ -3013,17 +3040,17 @@ Cache                         Router
 
     <section anchor="Acknowledgements" title="Acknowledgements" numbered="no">
       <t>
-        The authors wish to thank Nils Bars, Steve Bellovin, Oliver
-        Borchert, Mohamed Boucadair, Tim Bruijnzeels, Ben
-        Cartwright-Cox, Ralph Covelli, Roman Danyliw, Rex Fernando,
-        Richard Hansen, Martin Hoffmann, Paul Hoffman, Fabian Holler,
-        Russ Housley, Claudio Jeker, Serge Krier, Yann Luo, Pradosh
-        Mohapatra, Keyur Patel, David Mandelberg, Sandy Murphy, Yoav
-        Nir, Burak Oktenli, Robert Raszuk, Andreas Reuter, Thomas
-        Schmidt, John Scudder, Job Snijders, Kotikalapudi Sriram,
-        Ruediger Volk, Matthias Waehlisch, David Ward, and Peter Yee.
-        Particular thanks go to Hannes Gredler for showing us the
-        dangers of unnecessary fields.
+        The authors wish to thank Nils Bars, Steve Bellovin, Mike
+        Bishop, Oliver Borchert, Mohamed Boucadair, Tim Bruijnzeels,
+        Ben Cartwright-Cox, Ralph Covelli, Roman Danyliw, Rex
+        Fernando, Richard Hansen, Martin Hoffmann, Paul Hoffman,
+        Fabian Holler, Russ Housley, Claudio Jeker, Serge Krier, Yann
+        Luo, Pradosh Mohapatra, Keyur Patel, David Mandelberg, Sandy
+        Murphy, Yoav Nir, Burak Oktenli, Robert Raszuk, Andreas
+        Reuter, Thomas Schmidt, John Scudder, Job Snijders,
+        Kotikalapudi Sriram, Ruediger Volk, Matthias Waehlisch, David
+        Ward, and Peter Yee.  Particular thanks go to Hannes Gredler
+        for showing us the dangers of unnecessary fields.
       </t>
       <t>
         No doubt this list is incomplete.  We apologize to any
