@@ -430,7 +430,7 @@
               example, the Cache Response may tell the router to drop
               a record which the router does not hold or may tell the
               router to add a record which the router already has.  In
-              such cases, a router can detect the error (see e.g.
+              such cases, a router can detect the error (see, e.g.,
               <xref target="ipv4" />).  If that happens, the router
               also terminates the session, due to
               the error being fatal (see <xref target="errorcodes"
@@ -1700,7 +1700,7 @@ Cache                         Router
           preference order.  If no other caches are available, the
           router MUST issue periodic Reset Queries until it gets a new
           usable load from the cache.  To avoid placing undue pressure
-          on a given cache, a router SHOULD not issue such queries more
+          on a given cache, a router SHOULD NOT issue such queries more
           frequently than once per minute.
         </t>
       </section>
