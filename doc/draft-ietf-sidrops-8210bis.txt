@@ -22,7 +22,7 @@ Abstract
    need a simple but reliable mechanism to receive Resource Public Key
    Infrastructure (RPKI, RFC 6480) prefix origin data, Router Keys, and
    Autonomous System Provider Authorization (ASPA) data from a trusted
-   cache.  This document describes a protocol to deliver them.
+   cache.  This document specifies a protocol to deliver them.
 
    This document describes version 2 of the RPKI-to-Router protocol.
    RFC 6810 describes version 0 while RFC 8210 describes version 1.
@@ -83,8 +83,8 @@ Table of Contents
      5.5.  Cache Response  . . . . . . . . . . . . . . . . . . . . .  14
      5.6.  Cache Reset . . . . . . . . . . . . . . . . . . . . . . .  14
      5.7.  End of Data . . . . . . . . . . . . . . . . . . . . . . .  15
-     5.8.  Error Report  . . . . . . . . . . . . . . . . . . . . . .  16
-     5.9.  IPv4 Prefix . . . . . . . . . . . . . . . . . . . . . . .  17
+     5.8.  Error Report  . . . . . . . . . . . . . . . . . . . . . .  17
+     5.9.  IPv4 Prefix . . . . . . . . . . . . . . . . . . . . . . .  18
      5.10. IPv6 Prefix . . . . . . . . . . . . . . . . . . . . . . .  19
      5.11. Router Key  . . . . . . . . . . . . . . . . . . . . . . .  20
      5.12. ASPA  . . . . . . . . . . . . . . . . . . . . . . . . . .  22
@@ -98,7 +98,7 @@ Table of Contents
    9.  Cache Restart and Shutdown  . . . . . . . . . . . . . . . . .  30
      9.1.  Cache Restart . . . . . . . . . . . . . . . . . . . . . .  30
      9.2.  Cache Shutdown  . . . . . . . . . . . . . . . . . . . . .  30
-   10. Transport . . . . . . . . . . . . . . . . . . . . . . . . . .  30
+   10. Transport . . . . . . . . . . . . . . . . . . . . . . . . . .  31
      10.1.  SSH Transport  . . . . . . . . . . . . . . . . . . . . .  32
      10.2.  TLS Transport  . . . . . . . . . . . . . . . . . . . . .  33
      10.3.  TCP MD5 Transport  . . . . . . . . . . . . . . . . . . .  34
@@ -143,7 +143,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    reliable mechanism to receive cryptographically validated Resource
    Public Key Infrastructure (RPKI) [RFC6480] prefix origin data, Router
    Keys, and Autonomous System Provider Authorization (ASPA) data from a
-   trusted cache.  This document describes a protocol to deliver them.
+   trusted cache.  This document specifies a protocol to deliver them.
    The design is intentionally constrained to be usable on routers with
    limited computational and memory resources.
 
@@ -370,7 +370,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    The exchanges between a cache and a router are sequences of exchanges
    of the following PDUs according to the rules described in Section 8.
 
-   Reserved fields (marked "zero" in PDU diagrams) MUST be zero on
+   Reserved fields (marked "Reserved" in PDU diagrams) MUST be zero on
    transmission and MUST be ignored on receipt.
 
 5.1.  Fields
@@ -517,7 +517,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       Section 5.12.
 
       The remaining bits in the Flags field are unassigned and reserved
-      for future use.
+      for future use.  These bits MUST be set to 0 before transmission
+      and MUST be ignored when received.
 
    Prefix Length:  An 8-bit unsigned integer denoting the shortest
       prefix allowed by the Prefix element.
@@ -552,8 +553,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       subsequent cache poll.  See Section 6.
 
    Customer Autonomous System Number:  The 32-bit AS number of the AS
-      that authorizes the upstream providers listed in the Provider
-      Autonomous System list to propagate prefixes to other ASes.
+
 
 
 
@@ -561,6 +561,9 @@ Bush, et al.              Expires 20 June 2027                 [Page 10]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+      that authorizes the upstream providers listed in the Provider
+      Autonomous System list to propagate prefixes to other ASes.
 
    Provider Autonomous System Numbers:  The set of 32-bit AS numbers
       authorized to propagate prefixes which were received from the
@@ -603,11 +606,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    only message that the cache MAY send that is not in response to a
    message from the router.
 
-   If the router receives a Serial Notify PDU during the initial startup
-   period where the router and cache are still negotiating to agree on a
-   protocol version, the router MUST simply ignore the Serial Notify
-   PDU, even if the Serial Notify PDU is for an unexpected protocol
-   version.  See Section 7 for details.
+
+
 
 
 
@@ -617,6 +617,12 @@ Bush, et al.              Expires 20 June 2027                 [Page 11]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   If the router receives a Serial Notify PDU during the initial startup
+   period where the router and cache are still negotiating to agree on a
+   protocol version, the router MUST simply ignore the Serial Notify
+   PDU, even if the Serial Notify PDU is for an unexpected protocol
+   version.  See Section 7 for details.
 
    Depending on the number of routers a given cache is supporting, it
    may not be prudent to send Serial Notify PDUs to all connected
@@ -660,12 +666,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    multiple changes between the Serial Number specified by the router
    and the cache's current Serial Number, the cache MUST merge those
    changes to present the simplest possible view of those changes to the
-   router.  In general, this means that, for any particular prefix-AS
-   pair, Router Key, or ASPA Customer ASN, the data stream will include
-   at most one announcement followed by at most one withdrawal, and if
-   all of the changes cancel out, the data stream will not mention the
-   prefix-AS pair, Router Key, or ASPA Customer ASN at all.
-
 
 
 
@@ -673,6 +673,12 @@ Bush, et al.              Expires 20 June 2027                 [Page 12]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   router.  In general, this means that, for any particular prefix-AS
+   pair, Router Key, or ASPA Customer ASN, the data stream will include
+   at most one announcement followed by at most one withdrawal, and if
+   all of the changes cancel out, the data stream will not mention the
+   prefix-AS pair, Router Key, or ASPA Customer ASN at all.
 
    In the data responding to a Serial Query, should the router receive a
    withdrawal for which it can find no corresponding record, the router
@@ -708,7 +714,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                0          8          16         24        31
                .-------------------------------------------.
                | Protocol |   PDU    |                     |
-               | Version  |   Type   |         zero        |
+               | Version  |   Type   |      Reserved       |
                |    2     |    2     |                     |
                +-------------------------------------------+
                |                                           |
@@ -716,12 +722,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                |                                           |
                `-------------------------------------------'
 
-                           Figure 3: Reset Query
-
-   The router tells the cache that it wants to receive the total active,
-   current, non-withdrawn database.  The cache responds with a Cache
-   Response PDU (Section 5.5), followed by zero or more payload PDUs and
-   an End of Data PDU (Section 5.7).
 
 
 
@@ -729,6 +729,13 @@ Bush, et al.              Expires 20 June 2027                 [Page 13]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+                           Figure 3: Reset Query
+
+   The router tells the cache that it wants to receive the total active,
+   current, non-withdrawn database.  The cache responds with a Cache
+   Response PDU (Section 5.5), followed by zero or more payload PDUs and
+   an End of Data PDU (Section 5.7).
 
 5.5.  Cache Response
 
@@ -766,10 +773,23 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    The format of the Cache Reset PDU is depicted in Figure 5.
 
+
+
+
+
+
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 14]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
                0          8          16         24        31
                .-------------------------------------------.
                | Protocol |   PDU    |                     |
-               | Version  |   Type   |         zero        |
+               | Version  |   Type   |      Reserved       |
                |    2     |    8     |                     |
                +-------------------------------------------+
                |                                           |
@@ -778,13 +798,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                `-------------------------------------------'
 
                            Figure 5: Cache Reset
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 14]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    The cache sends a Cache Reset PDU in response to a Serial Query in
    order to inform the router that the cache cannot provide an
@@ -795,6 +808,39 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 5.7.  End of Data
 
    The format of the End of Data PDU is depicted in Figure 6.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 15]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
 
                0          8          16         24        31
                .-------------------------------------------.
@@ -834,14 +880,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    relevant Cache Response, the router MUST respond with an Error Report
    PDU with Error Code 0 ("Corrupt Data").
 
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 15]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    The Refresh Interval, Retry Interval, and Expire Interval are all
    32-bit elapsed times measured in seconds.  They express the timing
    parameters which the cache expects the router to use in deciding when
@@ -852,6 +890,13 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    Note that the End of Data PDU changed significantly between versions
    0 and 1.  The Version 2 End of Data PDU is the same as that of
    Version 1.
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 16]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
 
 5.8.  Error Report
 
@@ -890,14 +935,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    This PDU is used by either party to report an error to the other.
 
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 16]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    Error codes and handling are described in Section 13.
 
    The Erroneous PDU field is a binary copy of the PDU causing the error
@@ -906,6 +943,16 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    If the error is generic (e.g., "Internal Error") and not associated
    with the PDU to which it is responding, the Erroneous PDU field MUST
    NOT be present and the Length of Encapsulated PDU field MUST be zero.
+
+
+
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 17]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
 
    If the entire erroneous PDU will not fit in the Erroneous PDU field,
    it MUST be truncated.  At a minimum, the first four octets MUST be
@@ -932,32 +979,10 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    The format of the IPv4 Prefix PDU is depicted in Figure 8.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 17]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
                0          8          16         24        31
                .-------------------------------------------.
                | Protocol |   PDU    |                     |
-               | Version  |   Type   |         zero        |
+               | Version  |   Type   |      Reserved       |
                |    2     |    4     |                     |
                +-------------------------------------------+
                |                                           |
@@ -965,7 +990,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                |                                           |
                +-------------------------------------------+
                |          |  Prefix  |   Max    |          |
-               |  Flags   |  Length  |  Length  |   zero   |
+               |  Flags   |  Length  |  Length  | Reserved |
                |          |   0..32  |   0..32  |          |
                +-------------------------------------------+
                |                                           |
@@ -976,6 +1001,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                |         Autonomous System Number          |
                |                                           |
                `-------------------------------------------'
+
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 18]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
 
                            Figure 8: IPv4 Prefix
 
@@ -998,23 +1031,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    already has active, it SHOULD respond with an Error Report PDU with
    Error Code 7 ("Duplicate Announcement Received").
 
-
-
-
-
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 18]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    Conversely, the cache MUST ensure that any withdrawal it sends
    corresponds to a previous announcement sent to the router.  Should
    the router receive a withdrawal IPv4 VRP that does not correspond to
    a previous announcement IPv4 VRP, it SHOULD respond with an Error
    Report PDU with Error Code 6 ("Withdrawal of Unknown Record").
+
+   For both of the two previous error scenarios, see Section 13 for
+   relevant considerations as to an implementation opting not to respond
+   with an Error Report PDU.
 
    Strictly speaking, the only data that a router needs from the Prefix
    is that indicated by the Prefix Length.  For example, if the Prefix
@@ -1036,31 +1061,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Bush, et al.              Expires 20 June 2027                 [Page 19]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
@@ -1069,7 +1069,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                0          8          16         24        31
                .-------------------------------------------.
                | Protocol |   PDU    |                     |
-               | Version  |   Type   |         zero        |
+               | Version  |   Type   |      Reserved       |
                |    2     |    6     |                     |
                +-------------------------------------------+
                |                                           |
@@ -1077,7 +1077,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                |                                           |
                +-------------------------------------------+
                |          |  Prefix  |   Max    |          |
-               |  Flags   |  Length  |  Length  |   zero   |
+               |  Flags   |  Length  |  Length  | Reserved |
                |          |  0..128  |  0..128  |          |
                +-------------------------------------------+
                |                                           |
@@ -1125,7 +1125,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                0          8          16         24        31
                .-------------------------------------------.
                | Protocol |   PDU    |          |          |
-               | Version  |   Type   |   Flags  |   zero   |
+               | Version  |   Type   |   Flags  | Reserved |
                |    2     |    9     |          |          |
                +-------------------------------------------+
                |                                           |
@@ -1178,6 +1178,10 @@ Bush, et al.              Expires 20 June 2027                 [Page 21]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
+   For both of the two previous error scenarios, see Section 13 for
+   relevant considerations as to an implementation opting not to respond
+   with an Error Report PDU.
+
    Note that a particular ASN may appear in multiple Router Key PDUs
    with different Subject Public Key values, while a particular Subject
    Public Key value may appear in multiple Router Key PDUs with
@@ -1200,7 +1204,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                0          8          16         24        31
                .-------------------------------------------.
                | Protocol |   PDU    |          |          |
-               | Version  |   Type   |   Flags  |   zero   |
+               | Version  |   Type   |   Flags  | Reserved |
                |    2     |    11    |          |          |
                +-------------------------------------------+
                |                                           |
@@ -1223,16 +1227,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    For the definition of the Flags field, see Section 5.1.
 
-   The Customer Autonomous System Number corresponds to the customerASID
-   from the underlying ASPA object(s).
-
-
 
 
 Bush, et al.              Expires 20 June 2027                 [Page 22]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   The Customer Autonomous System Number corresponds to the customerASID
+   from the underlying ASPA object(s).
 
    There are zero or more 32-bit Provider Autonomous System Number
    fields in increasing numeric order.
@@ -1277,11 +1280,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    MUST deliver the complete data of the ASPA record(s) of a Customer
    ASN in a single ASPA PDU.
 
-   If the cache is unable to deliver for a given Customer ASN the
-   complete set of data in a single ASPA PDU, due to the number of
-   Provider ASNs being sufficiently large that the PDU size limit would
-   be breached, it MUST NOT send for that Customer ASN any ASPA PDU with
-   the announce/withdraw flag set to 1.  Additionally, if the cache has
+
+
 
 
 
@@ -1290,6 +1290,11 @@ Bush, et al.              Expires 20 June 2027                 [Page 23]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
+   If the cache is unable to deliver for a given Customer ASN the
+   complete set of data in a single ASPA PDU, due to the number of
+   Provider ASNs being sufficiently large that the PDU size limit would
+   be breached, it MUST NOT send for that Customer ASN any ASPA PDU with
+   the announce/withdraw flag set to 1.  Additionally, if the cache has
    previously sent an ASPA PDU for this Customer ASN, and the last such
    ASPA PDU had the announce/withdraw flag set to 1, the cache MUST send
    for this Customer ASN an ASPA PDU with the announce/withdraw flag set
@@ -1312,7 +1317,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    Refresh Interval:  This parameter tells the router how long to wait
       before next attempting to poll the cache and between subsequent
       attempts, using a Serial Query or Reset Query PDU.  The router
-      SHOULD NOT poll the cache sooner than indicated by this parameter.
+      should not poll the cache sooner than indicated by this parameter.
       Note that receipt of a Serial Notify PDU overrides this interval
       and suggests that the router issue an immediate query without
       waiting for the Refresh Interval to expire.  Countdown for this
@@ -1326,18 +1331,13 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    Retry Interval:  This parameter tells the router how long to wait
       before retrying a failed Serial Query or Reset Query.  The router
-      SHOULD NOT retry sooner than indicated by this parameter.  Note
+      should not retry sooner than indicated by this parameter.  Note
       that a protocol version mismatch overrides this interval: if the
       router needs to downgrade to a lower protocol version number, it
       MAY send the first Serial Query or Reset Query immediately.
       Countdown for this timer starts upon failure of the query and
       restarts after each subsequent failure until a query succeeds.
 
-      Minimum allowed value:  1 second.
-
-      Maximum allowed value:  7200 seconds (2 hours).
-
-      Recommended default:  600 seconds (10 minutes).
 
 
 
@@ -1345,6 +1345,12 @@ Bush, et al.              Expires 20 June 2027                 [Page 24]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+      Minimum allowed value:  1 second.
+
+      Maximum allowed value:  7200 seconds (2 hours).
+
+      Recommended default:  600 seconds (10 minutes).
 
    Expire Interval:  This parameter tells the router how long it can
       continue to use the current version of the data while unable to
@@ -1359,7 +1365,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       Recommended default:  7200 seconds (2 hours).
 
    If the router has never issued a successful query against a
-   particular cache, it SHOULD retry periodically using the default
+   particular cache, it should retry periodically using the default
    Retry Interval, above.
 
    Caches MUST set Expire Interval to a value larger than both the
@@ -1389,12 +1395,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    and respond with a Cache Response (Section 5.5) of that Protocol
    Version, Q.  The RPKI-to-Router session is then considered open.
 
-   If the cache which supports C as its highest version receives a query
-   of version Q > C, the cache MUST send an Error Report PDU with
-   Protocol Version C and Error Code 4.  If the router supports version
-   C, the router SHOULD send another query with a Protocol Version Q
-   with Q == the version C in the Error Report PDU, unless it has
-
 
 
 Bush, et al.              Expires 20 June 2027                 [Page 25]
@@ -1402,10 +1402,13 @@ Bush, et al.              Expires 20 June 2027                 [Page 25]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
-   already failed at that version, which indicates a fatal error in
-   programming of the cache which SHOULD result in transport
-   termination.  If the router does not support version C, the router
-   MUST abort the transport connection, as negotiation is hopeless.
+   If the cache which supports C as its highest version receives a query
+   of version Q > C, the cache MUST send an Error Report PDU with
+   Protocol Version C and Error Code 4.  If the router supports version
+   C, the router SHOULD send another query with a Protocol Version Q
+   with Q == the version C in the Error Report PDU.  If the router does
+   not support version C, the router MUST abort the transport
+   connection, as negotiation is hopeless.
 
    If the router requests Q == 0 and it still fails with the cache
    responding with an Error Report with Error Code 4, then the router
@@ -1443,11 +1446,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    transport, protocol version, etc., it MUST terminate the transport
    and restart the entire transport and version negotiation process.
 
-   If either party receives a PDU for a different Protocol Version once
-   the above negotiation completes, that party MUST drop the session;
-   unless the PDU containing the unexpected Protocol Version was itself
-   an Error Report PDU, the party dropping the session SHOULD send an
-   Error Report PDU with Error Code 8 ("Unexpected Protocol Version").
+
+
 
 
 
@@ -1457,6 +1457,12 @@ Bush, et al.              Expires 20 June 2027                 [Page 26]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   If either party receives a PDU for a different Protocol Version once
+   the above negotiation completes, that party MUST drop the session;
+   unless the PDU containing the unexpected Protocol Version was itself
+   an Error Report PDU, the party dropping the session SHOULD send an
+   Error Report PDU with Error Code 8 ("Unexpected Protocol Version").
 
    Routers and caches SHOULD log all error reports received and version
    changes enacted in accordance with this section, so as to assist
@@ -1500,12 +1506,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    See Section 7 for details on version negotiation.
 
-   To limit the length of time a cache must keep the data necessary to
-   generate incremental updates, a router MUST send either a Serial
-   Query or a Reset Query periodically.  This also acts as a keep-alive
-   at the application layer.  See Section 6 for details on the required
-   polling frequency.
-
 
 
 
@@ -1513,6 +1513,12 @@ Bush, et al.              Expires 20 June 2027                 [Page 27]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   To limit the length of time a cache must keep the data necessary to
+   generate incremental updates, a router MUST send either a Serial
+   Query or a Reset Query periodically.  This also acts as a keep-alive
+   at the application layer.  See Section 6 for details on the required
+   polling frequency.
 
 8.2.  Typical Exchange
 
@@ -1549,6 +1555,21 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 8.3.  No Incremental Update Available
 
+
+
+
+
+
+
+
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 28]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
        Cache                         Router
          ~                             ~
          | <------ Serial Query ------ | R requests data
@@ -1562,13 +1583,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
          | ------- End of Data ------> | C sends End of Data
          |                             |   containing the new serial
          ~                             ~
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 28]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
                  Figure 14: No Incremental Update Available
 
@@ -1604,6 +1618,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    The cache may respond to either a Serial Query or a Reset Query with
    an Error Report PDU with Error Code 2 ("No Data Available") informing
    the router that the cache cannot supply any update at all.  The most
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 29]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    likely cause is that the cache has lost state, perhaps due to a
    restart, and has not yet recovered.  While it is possible that a
    cache might go into such a state without dropping any of its active
@@ -1617,14 +1639,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    periodic Reset Queries until it gets a new usable load from the
    cache.  To avoid placing undue pressure on a given cache, a router
    SHOULD not issue such queries more frequently than once per minute.
-
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 29]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
 9.  Cache Restart and Shutdown
 
@@ -1660,6 +1674,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    *  the cache is about to become unavailable to connected client
       routers; and
 
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 30]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    *  the operator wishes all client routers to flush all data learned
       from the cache.
 
@@ -1674,13 +1696,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    The transport-layer session between a router and a cache carries the
    binary PDUs in a persistent, reliable session.
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 30]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    To prevent cache spoofing and DoS attacks by illegitimate routers, it
    is highly desirable that the router and the cache be authenticated to
@@ -1714,6 +1729,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    and router remain up and the router is not reconfigured to no longer
    use the cache.
 
+
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 31]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    Should a transport connection be lost for unknown reasons, the router
    SHOULD try to reestablish one; being careful not to abuse the cache
    with too many failed requests.
@@ -1729,14 +1753,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    If unprotected TCP is the transport, the cache and routers MUST be on
    the same trusted and controlled network.
-
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 31]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    If available to the operator, caches and routers MUST use one of the
    following more protected protocols:
@@ -1769,6 +1785,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    the client invokes the "ssh-connection" service, also known as the
    SSH connection protocol.
 
+
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 32]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    After the ssh-connection service is established, the client opens a
    channel of type "session", which results in an SSH session.
 
@@ -1781,18 +1806,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    It is assumed that the router and cache have exchanged keys out of
    band by some reasonably secured means.
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 32]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    User authentication "publickey" MUST be supported; host
    authentication "hostbased" MAY be supported.  Implementations MAY
@@ -1829,6 +1842,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    MITM attacks.  The rules and guidelines defined in [RFC9525] apply
    here, with the following considerations:
 
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 33]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    *  Support for the DNS-ID identifier type (that is, the dNSName
       identity in the subjectAltName extension) is REQUIRED in rpki-rtr
       server and client implementations which use TLS.  Certification
@@ -1838,17 +1859,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    *  DNS names in rpki-rtr server certificates SHOULD NOT contain the
       wildcard character "*".
-
-
-
-
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 33]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    *  rpki-rtr implementations which use TLS MUST NOT use Common Name
       (CN-ID) identifiers; a CN field may be present in the server
@@ -1888,6 +1898,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    cache may be configured to support a selection of routers.  Each must
    have the name of, and authentication data for, each peer.  In
    addition, in a router, this list has a non-unique preference value
+
+
+
+Bush, et al.              Expires 20 June 2027                 [Page 34]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    for each cache.  This preference is intended to be based on
    proximity, as approximated by RTT, not trust, preferred belief, et
    cetera.  The client router attempts to establish a session with each
@@ -1898,13 +1916,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    Preference:  An unsigned integer denoting the router's preference to
       connect to that cache; the lower the value, the more preferred.
-
-
-
-Bush, et al.              Expires 20 June 2027                 [Page 34]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    Name:  The IP address or fully qualified domain name of the cache.
 
@@ -1943,17 +1954,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    perhaps the ISP's AS number modulo 60, and jitter the inter-fetch
    timing.
 
-   Just as there may be more than one covering ROA from a single cache,
-   there may be multiple covering ROAs from multiple caches.  The
-   results are as described in [RFC6811].
-
-
-
-
-
-
-
-
 
 
 
@@ -1961,6 +1961,10 @@ Bush, et al.              Expires 20 June 2027                 [Page 35]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   Just as there may be more than one covering ROA from a single cache,
+   there may be multiple covering ROAs from multiple caches.  The
+   results are as described in [RFC6811].
 
    When working with multiple caches that have the same preference,
    there may be multiple ASPA PDUs to consider for a single customer
@@ -2006,10 +2010,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    AS64494, an IPv4 VRP for 192.0.2.0/24-24 with an origin of AS64495,
    and an IPv4 VRP for 192.0.2.0/25-25 with an origin of AS64494.  A
    client that has received an announcement PDU for the first VRP only
-   will classify the BGP announcement as invalid.
-
-
-
 
 
 
@@ -2017,6 +2017,8 @@ Bush, et al.              Expires 20 June 2027                 [Page 36]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   will classify the BGP announcement as invalid.
 
 12.1.3.  Withdrawal Before Announcement
 
@@ -2064,8 +2066,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    PDUs with a lower integer PDU type precede PDUs with a higher integer
    PDU type.  The sections that follow describe ordering as among PDUs
    of the same type.
-
-
 
 
 
@@ -2817,12 +2817,12 @@ Acknowledgements
    Oliver Borchert, Mohamed Boucadair, Tim Bruijnzeels, Ben Cartwright-
    Cox, Ralph Covelli, Roman Danyliw, Rex Fernando, Richard Hansen,
    Martin Hoffmann, Paul Hoffman, Fabian Holler, Russ Housley, Claudio
-   Jeker, Serge Krier, Yann Luo, Pradosh Mohapatra, Keyur Patel, David
-   Mandelberg, Sandy Murphy, Yoav Nir, Burak Oktenli, Robert Raszuk,
-   Andreas Reuter, Thomas Schmidt, John Scudder, Job Snijders,
-   Kotikalapudi Sriram, Ruediger Volk, Matthias Waehlisch, David Ward,
-   and Peter Yee.  Particular thanks go to Hannes Gredler for showing us
-   the dangers of unnecessary fields.
+   Jeker, Serge Krier, Jen Linkova, Yann Luo, Pradosh Mohapatra, Keyur
+   Patel, David Mandelberg, Sandy Murphy, Yoav Nir, Burak Oktenli,
+   Robert Raszuk, Andreas Reuter, Thomas Schmidt, John Scudder, Job
+   Snijders, Kotikalapudi Sriram, Ruediger Volk, Éric Vyncke, Matthias
+   Waehlisch, David Ward, and Peter Yee.  Particular thanks go to Hannes
+   Gredler for showing us the dangers of unnecessary fields.
 
    No doubt this list is incomplete.  We apologize to any contributor
    whose name we missed.

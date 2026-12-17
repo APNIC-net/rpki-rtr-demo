@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="US-ASCII"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <?rfc sortrefs="yes"?>
 <?rfc subcompact="no"?>
 <?rfc symrefs="yes"?>
@@ -55,7 +55,7 @@
         Resource Public Key Infrastructure (RPKI, RFC 6480) prefix
         origin data, Router Keys, and Autonomous System Provider
         Authorization (ASPA) data from a trusted cache.  This document
-        describes a protocol to deliver them.
+        specifies a protocol to deliver them.
       </t>
       <t>
         This document describes version 2 of the RPKI-to-Router
@@ -77,7 +77,7 @@
         Public Key Infrastructure (RPKI) <xref target="RFC6480"/>
         prefix origin data, Router Keys, and Autonomous System
         Provider Authorization (ASPA) data from a trusted cache.  This
-        document describes a protocol to deliver them.  The design is
+        document specifies a protocol to deliver them.  The design is
         intentionally constrained to be usable on routers with limited
         computational and memory resources.
       </t>
@@ -345,7 +345,7 @@
         in <xref target="protocol"/>.
       </t>
       <t>
-        Reserved fields (marked "zero" in PDU diagrams) MUST be zero
+        Reserved fields (marked "Reserved" in PDU diagrams) MUST be zero
         on transmission and MUST be ignored on receipt.
       </t>
 
@@ -493,7 +493,8 @@
 	    </t>
             <t>
               The remaining bits in the Flags field are unassigned and
-              reserved for future use.
+              reserved for future use.  These bits MUST be set to 0
+              before transmission and MUST be ignored when received.
             </t>
             <t hangText="Prefix Length:">
               An 8-bit unsigned integer denoting the shortest prefix
@@ -727,7 +728,7 @@
 0          8          16         24        31
 .-------------------------------------------.
 | Protocol |   PDU    |                     |
-| Version  |   Type   |         zero        |
+| Version  |   Type   |      Reserved       |
 |    2     |    2     |                     |
 +-------------------------------------------+
 |                                           |
@@ -801,7 +802,7 @@
 0          8          16         24        31
 .-------------------------------------------.
 | Protocol |   PDU    |                     |
-| Version  |   Type   |         zero        |
+| Version  |   Type   |      Reserved       |
 |    2     |    8     |                     |
 +-------------------------------------------+
 |                                           |
@@ -984,7 +985,7 @@
 0          8          16         24        31
 .-------------------------------------------.
 | Protocol |   PDU    |                     |
-| Version  |   Type   |         zero        |
+| Version  |   Type   |      Reserved       |
 |    2     |    4     |                     |
 +-------------------------------------------+
 |                                           |
@@ -992,7 +993,7 @@
 |                                           |
 +-------------------------------------------+
 |          |  Prefix  |   Max    |          |
-|  Flags   |  Length  |  Length  |   zero   |
+|  Flags   |  Length  |  Length  | Reserved |
 |          |   0..32  |   0..32  |          |
 +-------------------------------------------+
 |                                           |
@@ -1040,6 +1041,15 @@
           IPv4 VRP, it SHOULD respond with an Error Report PDU with
           Error Code 6 ("Withdrawal of Unknown Record").
 	</t>
+
+        <t>
+
+          For both of the two previous error scenarios, see <xref
+          target="errorcodes" /> for relevant considerations as to an
+          implementation opting not to respond with an Error Report PDU.
+
+        </t>
+
         <t>
 
           Strictly speaking, the only data that a router needs
@@ -1077,7 +1087,7 @@
 0          8          16         24        31
 .-------------------------------------------.
 | Protocol |   PDU    |                     |
-| Version  |   Type   |         zero        |
+| Version  |   Type   |      Reserved       |
 |    2     |    6     |                     |
 +-------------------------------------------+
 |                                           |
@@ -1085,7 +1095,7 @@
 |                                           |
 +-------------------------------------------+
 |          |  Prefix  |   Max    |          |
-|  Flags   |  Length  |  Length  |   zero   |
+|  Flags   |  Length  |  Length  | Reserved |
 |          |  0..128  |  0..128  |          |
 +-------------------------------------------+
 |                                           |
@@ -1125,7 +1135,7 @@
 0          8          16         24        31
 .-------------------------------------------.
 | Protocol |   PDU    |          |          |
-| Version  |   Type   |   Flags  |   zero   |
+| Version  |   Type   |   Flags  | Reserved |
 |    2     |    9     |          |          |
 +-------------------------------------------+
 |                                           |
@@ -1179,6 +1189,13 @@
           Record").
         </t>
         <t>
+
+          For both of the two previous error scenarios, see <xref
+          target="errorcodes" /> for relevant considerations as to an
+          implementation opting not to respond with an Error Report PDU.
+
+        </t>
+        <t>
           Note that a particular ASN may appear in multiple Router Key
           PDUs with different Subject Public Key values, while a
           particular Subject Public Key value may appear in multiple
@@ -1214,7 +1231,7 @@
 0          8          16         24        31
 .-------------------------------------------.
 | Protocol |   PDU    |          |          |
-| Version  |   Type   |   Flags  |   zero   |
+| Version  |   Type   |   Flags  | Reserved |
 |    2     |    11    |          |          |
 +-------------------------------------------+
 |                                           |
@@ -1356,7 +1373,7 @@
             This parameter tells the router how long to wait before
             next attempting to poll the cache and between subsequent
             attempts, using a Serial Query or Reset Query PDU.  The
-            router SHOULD NOT poll the cache sooner than indicated by
+            router should not poll the cache sooner than indicated by
             this parameter.  Note that receipt of a Serial Notify PDU
             overrides this interval and suggests that the router issue
             an immediate query without waiting for the Refresh
@@ -1371,7 +1388,7 @@
           <t hangText="Retry Interval:">
             This parameter tells the router how long to wait before
             retrying a failed Serial Query or Reset Query.  The router
-            SHOULD NOT retry sooner than indicated by this parameter.
+            should not retry sooner than indicated by this parameter.
             Note that a protocol version mismatch overrides this
             interval: if the router needs to downgrade to a lower
             protocol version number, it MAY send the first Serial
@@ -1401,7 +1418,7 @@
       </t>
       <t>
         If the router has never issued a successful query against a
-        particular cache, it SHOULD retry periodically using the default
+        particular cache, it should retry periodically using the default
         Retry Interval, above.
       </t>
       <t>
@@ -1447,11 +1464,9 @@
         Report PDU with Protocol Version C and Error Code 4.  If the
         router supports version C, the router SHOULD send another
         query with a Protocol Version Q with Q == the version C in the
-        Error Report PDU, unless it has already failed at that version,
-        which indicates a fatal error in programming of the cache
-        which SHOULD result in transport termination.  If the router
-        does not support version C, the router MUST abort the
-        transport connection, as negotiation is hopeless.
+        Error Report PDU.  If the router does not support version C,
+        the router MUST abort the transport connection, as negotiation
+        is hopeless.
       </t>
       <t>
         If the router requests Q == 0 and it still fails with the cache
@@ -3082,13 +3097,14 @@ Cache                         Router
         Bishop, Oliver Borchert, Mohamed Boucadair, Tim Bruijnzeels,
         Ben Cartwright-Cox, Ralph Covelli, Roman Danyliw, Rex
         Fernando, Richard Hansen, Martin Hoffmann, Paul Hoffman,
-        Fabian Holler, Russ Housley, Claudio Jeker, Serge Krier, Yann
-        Luo, Pradosh Mohapatra, Keyur Patel, David Mandelberg, Sandy
-        Murphy, Yoav Nir, Burak Oktenli, Robert Raszuk, Andreas
-        Reuter, Thomas Schmidt, John Scudder, Job Snijders,
-        Kotikalapudi Sriram, Ruediger Volk, Matthias Waehlisch, David
-        Ward, and Peter Yee.  Particular thanks go to Hannes Gredler
-        for showing us the dangers of unnecessary fields.
+        Fabian Holler, Russ Housley, Claudio Jeker, Serge Krier, Jen
+        Linkova, Yann Luo, Pradosh Mohapatra, Keyur Patel, David
+        Mandelberg, Sandy Murphy, Yoav Nir, Burak Oktenli, Robert
+        Raszuk, Andreas Reuter, Thomas Schmidt, John Scudder, Job
+        Snijders, Kotikalapudi Sriram, Ruediger Volk, Éric Vyncke,
+        Matthias Waehlisch, David Ward, and Peter Yee.  Particular
+        thanks go to Hannes Gredler for showing us the dangers of
+        unnecessary fields.
       </t>
       <t>
         No doubt this list is incomplete.  We apologize to any
