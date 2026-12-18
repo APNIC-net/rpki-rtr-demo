@@ -163,7 +163,7 @@
             </t>
 
 	    <t>
-	      The maximum size of a PDU was limited to 64KB.
+	      The maximum size of a PDU was limited to 65,535 octets.
 	    </t>
           </list>
         </t>
@@ -466,9 +466,6 @@
               cache receives a PDU with a length in excess of that
               value, the router or cache MUST respond with an
               Error Report PDU with Error Code 0 ("Corrupt Data").
-              Note that BGP speakers already need the capability to
-              handle messages of this size, see <xref
-              target="RFC8654"/>.
             </t>
             <t hangText="Flags:">
               An 8-bit binary field, with the lowest-order bit being 1
@@ -666,9 +663,10 @@
           Serial Number, the cache MUST merge those changes to present
           the simplest possible view of those changes to the router.
           In general, this means that, for any particular prefix-AS
-          pair, Router Key, or ASPA Customer ASN, the data stream will
+          pair or Router Key, the data stream will
           include at most one announcement followed by at most one
-          withdrawal, and if all of the changes cancel out, the data
+          withdrawal, and for any particular ASPA Customer ASN, at
+          most one PDU.  If all of the changes cancel out, the data
           stream will not mention the prefix-AS pair, Router Key, or
           ASPA Customer ASN at all.
         </t>
@@ -1214,10 +1212,6 @@
           Subject Public Key values as well as SKIs when detecting
           duplicate PDUs.
         </t>
-	<t>
-	  As the Subject Public Key Info is a variable length field, it
-	  must be decoded to determine where the PDU terminates.
-	</t>
       </section>
 
       <section anchor="aspa" title="ASPA">
@@ -1531,7 +1525,11 @@
         to assist operators in resolving version support/consistency
         problems.
       </t>
-    </section>
+      <t>
+        Protocol version negotiation is predicated on implementations
+        supporting a contiguous sequence of versions of this protocol.
+      </t>
+      </section>
 
     <section anchor="protocol" title="Protocol Sequences">
 
@@ -1743,13 +1741,21 @@ Cache                         Router
 
         <t>
 
-      Following a Cache Restart, client routers SHOULD retry periodically
-      using the Retry Interval (see <xref target="timing" />) previously provided by the
-      cache, or the default Retry Interval otherwise.  Client
-      routers MUST flush all data learned from that cache if the session
-      could not be resumed or reinitialized within the Expire Interval
-      provided by the cache, or the default Expire Interval
-      otherwise.
+        Following a Cache Restart, client routers SHOULD retry
+        periodically using the Retry Interval (see <xref
+        target="timing" />) previously provided by the cache, or the
+        default Retry Interval otherwise.
+
+        </t>
+
+        <t>
+
+        Client routers MUST flush all data learned from the cache if
+        the session could not be resumed or reinitialized within the
+        Expire Interval provided by the cache, or the default Expire
+        Interval otherwise.  As elsewhere, the Expire Interval is
+        considered relative to the time of receipt from the cache of
+        the last End of Data PDU.
 
         </t>
     
@@ -1800,7 +1806,7 @@ Cache                         Router
         routers, it is highly desirable that the router and the cache
         be authenticated to each other.  Integrity protection for
         payloads is also desirable to protect against
-        monkey-in-the-middle (MITM) attacks.  Unfortunately, there is
+        on-path attacks.  Unfortunately, there is
         no protocol to do so on all currently used platforms.
         Therefore, as of the writing of this document, there is no
         mandatory-to-implement transport which provides authentication
@@ -1812,7 +1818,9 @@ Cache                         Router
         the chosen transport protocol.
       </t>
       <t>
-
+        A transport stall occurs whenever the cache or the router is
+        expecting rpki-rtr protocol communication in accordance with
+        this specification, but does not receive that communication.
         Should the cache or the router experience a transport stall
         for longer than three times the Retry Interval (a la BGP's
         hold timer being three times the keepalive interval), an Error
@@ -1826,7 +1834,6 @@ Cache                         Router
         would not be terminated is where the problem is observed by a
         router, and the peer is the only configured cache for that
         router.
- 
       </t>
       <t>
 	A cache SHOULD NOT use a separate TCP segment for each PDU, but
@@ -2119,15 +2126,12 @@ Cache                         Router
         <xref target="RFC6811"/>.
       </t>
       <t>
-        When working with multiple caches that have the same
-        preference, there may be multiple ASPA PDUs to consider for a
-        single customer ASN. When combining ASPA data for further use
-        locally, routers should take care to handle the case where one
-        ASPA PDU has only AS 0 as a provider, while another ASPA PDU
-        has a provider list that does not include AS 0. For example,
-        to align with the behaviour that must be implemented by
-        caches, a router could exclude AS 0 from the provider list
-        that is synthesised when combining the relevant PDUs.
+	When working with multiple caches that have the same preference,
+	there may be multiple ASPA PDUs to consider for a single Customer
+	ASN.  The router MUST use the union of the Provider ASNs of those
+	PDUs for that Customer ASN.  If the union contains AS 0 and any
+	other ASN, AS 0 is removed (see <xref
+        target="I-D.ietf-sidrops-aspa-verification" section="5.3" />).
       </t>
     </section>
 
@@ -2546,34 +2550,13 @@ Cache                         Router
 
         <t>
 
-            A client may be unable to apply PDUs only on receipt of an
-            End of Data PDU, due e.g. to memory limitations.  An
-            alternative implementation approach that a client can use
-            is to apply IP Prefix PDUs as a single group where each
-            PDU has the same value for the flags field and the same
-            value for the initial IP address from the prefix.  Since
-            the mandatory ordering is such that those PDUs will appear
-            in sequence, and such groups will generally be small, this
-            should be easier for clients to support.  A client that
-            implements this approach is safe with respect to all of
-            the problems described in <xref target="races" />.
-
-        </t>
-
-        <t>
-
-            A client that is unable to apply PDUs only on receipt of
-            an End of Data PDU, and also unable to implement the
-            alternative implementation approach described in this
-            section, will be at risk of encountering the problems
-            described in <xref target="races" />.  While such problems
-            will generally be transient because a subsequent PDU
-            received during the same synchronisation attempt should
-            act to rectify the problem, there is a risk that those
-            PDUs are not received due to an error during the
-            synchronisation attempt.  In that scenario, clients SHOULD
-            revert the application of any PDUs received during the
-            failed synchronisation attempt.
+            While such problems will generally be transient because a
+            subsequent PDU received during the same synchronisation
+            attempt should act to rectify the problem, there is a risk
+            that those PDUs are not received due to an error during
+            the synchronisation attempt.  In that scenario, clients
+            SHOULD revert the application of any PDUs received during
+            the failed synchronisation attempt.
 
         </t>
 
@@ -3032,6 +3015,7 @@ Cache                         Router
     <references title="Normative References">
 
       <?rfc include="reference.I-D.ietf-sidrops-aspa-profile.xml"?>
+      <?rfc include="reference.I-D.ietf-sidrops-aspa-verification.xml"?>
       <reference anchor="iana-pdu" target="https://www.iana.org/assignments/rpki#rpki-rtr-pdu">
         <front>
           <title>rpki-rtr-pdu</title>
@@ -3103,10 +3087,10 @@ Cache                         Router
         Linkova, Yann Luo, Pradosh Mohapatra, Keyur Patel, David
         Mandelberg, Sandy Murphy, Andy Newton, Yoav Nir, Burak
         Oktenli, Robert Raszuk, Andreas Reuter, Thomas Schmidt, John
-        Scudder, Job Snijders, Kotikalapudi Sriram, Ruediger Volk,
-        Éric Vyncke, Matthias Waehlisch, David Ward, and Peter Yee.
-        Particular thanks go to Hannes Gredler for showing us the
-        dangers of unnecessary fields.
+        Scudder, Job Snijders, Kotikalapudi Sriram, Ketan Talaulikar,
+        Ruediger Volk, Éric Vyncke, Matthias Waehlisch, David Ward,
+        and Peter Yee.  Particular thanks go to Hannes Gredler for
+        showing us the dangers of unnecessary fields.
       </t>
       <t>
         No doubt this list is incomplete.  We apologize to any
