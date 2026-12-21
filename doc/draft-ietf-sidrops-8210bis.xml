@@ -94,10 +94,10 @@
       <t>
         <xref target="Struct"/> describes the deployment structure, and
         <xref target="OpOvr"/> then presents an operational overview.
-        The binary payloads of the protocol are formally described in
+        The binary payloads of the protocol are formally specified in
         <xref target="pdus"/>, and the expected Protocol Data Unit
-        (PDU) sequences are described in <xref target="protocol"/>.
-        The transport protocol options are described in
+        (PDU) sequences are specified in <xref target="protocol"/>.
+        The options for the transport protocol are described in
         <xref target="Transport"/>.  <xref target="Setup"/> details
         how routers and caches are configured to connect and authenticate.
         The security and IANA considerations end the document.
@@ -771,15 +771,18 @@
         </figure>
         <t>
           The cache responds to queries with zero or more payload
-          PDUs.  When replying to a Serial Query
-          (<xref target="serialquery"/>), the cache sends the set of
-          announcements and withdrawals necessary to bring the router's
-	  state current with all changes that have occurred since the
-          Serial Number sent by the client router.  When replying to a
-          Reset Query (<xref target="resetquery"/>), the cache sends
-          the set of all data records it has; in this case, the
-          announce/withdraw flag in the payload PDUs MUST have the
-          value 1 (announce).
+          PDUs.  When replying to a Serial Query (<xref
+          target="serialquery"/>), the cache sends the set of
+          announcements and withdrawals necessary to bring the
+          router's state current with all changes that have occurred
+          since the Serial Number sent by the client router.  When
+          replying to a Reset Query (<xref target="resetquery"/>), the
+          cache sends the set of all data records it has; in this
+          case, the announce/withdraw flag in the payload PDUs MUST
+          have the value 1 (announce).  If any such payload PDU has an
+          announce/withdraw flag that is not set to 1, the router MUST
+          respond with an Error Report PDU with Error Code 0 ("Corrupt
+          Data").
         </t>
         <t>
           In response to a Reset Query, the new value of the Session ID
@@ -1425,6 +1428,19 @@
         requirement, the router MUST send an Error Report PDU with
         Error Code 0 ("Corrupt Data").
       </t>
+
+      <t>
+        For both the Refresh Interval and the Retry Interval, setting
+        or using a small value (e.g., 1 second) can interact with the
+        operation of a transport layer using default transport
+        parameters, resulting in failure.
+      </t>
+
+      <t>
+        For additional context on the use of the timing parameters
+        documented in this section, see <xref target="protocol" />.
+      </t>
+
     </section>
 
     <section anchor="version" title="Protocol Version Negotiation">
@@ -1462,13 +1478,13 @@
         router supports version C, the router SHOULD send another
         query with a Protocol Version Q with Q == the version C in the
         Error Report PDU.  If the router does not support version C,
-        the router MUST abort the transport connection, as negotiation
+        the router MUST terminate the transport connection, as negotiation
         is hopeless.
       </t>
       <t>
         If the router requests Q == 0 and it still fails with the cache
         responding with an Error Report with Error Code 4, then the
-        router MUST abort the transport connection, as negotiation is
+        router MUST terminate the transport connection, as negotiation is
         hopeless.
       </t>
       <t>
@@ -1508,7 +1524,7 @@
 	version, etc., MUST NOT be changed once a session has been
 	established.  If one side or the other wishes to try a different
 	transport, protocol version, etc., it MUST terminate the
-	transport and restart the entire transport and version
+	transport connection and restart the entire transport and version
 	negotiation process.
       </t>
       <t>
@@ -1523,7 +1539,9 @@
         Routers and caches SHOULD log all error reports received and
         version changes enacted in accordance with this section, so as
         to assist operators in resolving version support/consistency
-        problems.
+        problems.  Routers and caches SHOULD also log any instance
+        where version negotiation fails due to there being no specific
+        version supported by both parties.
       </t>
       <t>
         Protocol version negotiation is predicated on implementations
@@ -1616,10 +1634,12 @@ Cache                         Router
           Serial Notifies to no more frequently than one per minute.
         </t>
         <t>
-          When the transport layer is up and either a timer has gone
-          off in the router or the cache has sent a Serial Notify PDU, the router
-          queries for new data by sending a Serial Query, and the cache
-          sends all data newer than the serial in the Serial Query.
+          When the transport layer is up, and either the timer
+          associated with the Refresh/Retry Interval has expired in
+          the router or the cache has sent a Serial Notify PDU, the
+          router queries for new data by sending a Serial Query, and
+          the cache sends all data newer than the serial in the Serial
+          Query.
         </t>
         <t>
           To limit the length of time a cache must keep old withdraws,
@@ -1813,7 +1833,7 @@ Cache                         Router
         and integrity protection.
       </t>
       <t>
-        To reduce exposure to dropped but non-terminated sessions, both
+        To reduce exposure to dropped but non-terminated connections, both
         caches and routers SHOULD enable keep-alives when available in
         the chosen transport protocol.
       </t>
@@ -1825,15 +1845,15 @@ Cache                         Router
         for longer than three times the Retry Interval (a la BGP's
         hold timer being three times the keepalive interval), an Error
         Report PDU with Error Code 10 ("Transport Failure") SHOULD be
-        sent and the transport session SHOULD be terminated.  An
+        sent and the transport connection SHOULD be terminated.  An
         example situation where the Error Report PDU would not be sent
         is where the peer is not accepting any further communication
         (e.g., the peer advertised a TCP RCV.WND <xref
         target="RFC9293"/> of zero).  An example situation where the
-        Error Report PDU would not be sent and the transport session
-        would not be terminated is where the problem is observed by a
-        router, and the peer is the only configured cache for that
-        router.
+        Error Report PDU would not be sent and the transport
+        connection would not be terminated is where the problem is
+        observed by a router, and the peer is the only configured
+        cache for that router.
       </t>
       <t>
 	A cache SHOULD NOT use a separate TCP segment for each PDU, but
@@ -1845,7 +1865,7 @@ Cache                         Router
 	no longer use the cache.
       </t>
       <t>
-	Should a transport connection be lost for unknown reasons, the
+	Should a transport connection be terminated for unknown reasons, the
 	router SHOULD try to reestablish one; being careful not to abuse
 	the cache with too many failed requests.
       </t>
@@ -1893,8 +1913,7 @@ Cache                         Router
       <t>
         TCP MD5 transport <xref
         target="RFC2385"/> over the rpki-rtr port (323).  Note that
-        TCP MD5 has been obsoleted by
-        TCP-AO <xref target="RFC5925"/>.
+        TCP MD5 has been obsoleted by TCP-AO <xref target="RFC5925"/>.
       </t>
     </list>
 
@@ -1975,7 +1994,7 @@ Cache                         Router
           containing one or more iPAddress identities; when
           authenticating the router's certificate, the cache MUST check
           the IP address of the TLS connection against these iPAddress
-          identities and SHOULD reject the connection if none of the
+          identities and MUST reject the connection if none of the
           iPAddress identities match the connection.
         </t>
         <t>
@@ -2586,8 +2605,8 @@ Cache                         Router
             fix the problem, clients should consider whether
             terminating the session is worthwhile.  For example, if
             another cache is available, that may weigh in favour of
-            terminating the current session and switching to that
-            other cache.
+            terminating the current session and associated transport
+            connection and switching to that other cache.
 
         </t>
 
@@ -3072,7 +3091,6 @@ Cache                         Router
       <?rfc include="reference.RFC.6480.xml"?>
       <?rfc include="reference.RFC.6481.xml"?>
       <?rfc include="reference.RFC.7942.xml"?>
-      <?rfc include="reference.RFC.8654.xml"?>
       <?rfc include="reference.RFC.9293.xml"?>
       <?rfc include="reference.RFC.9582.xml"?>
    </references>
@@ -3081,11 +3099,11 @@ Cache                         Router
       <t>
         The authors wish to thank Nils Bars, Steve Bellovin, Mike
         Bishop, Oliver Borchert, Mohamed Boucadair, Tim Bruijnzeels,
-        Ben Cartwright-Cox, Ralph Covelli, Roman Danyliw, Rex
-        Fernando, Richard Hansen, Martin Hoffmann, Paul Hoffman,
-        Fabian Holler, Russ Housley, Claudio Jeker, Serge Krier, Jen
-        Linkova, Yann Luo, Pradosh Mohapatra, Keyur Patel, David
-        Mandelberg, Sandy Murphy, Andy Newton, Yoav Nir, Burak
+        Ben Cartwright-Cox, Ralph Covelli, Roman Danyliw, Gorry
+        Fairhurst, Rex Fernando, Richard Hansen, Martin Hoffmann, Paul
+        Hoffman, Fabian Holler, Russ Housley, Claudio Jeker, Serge
+        Krier, Jen Linkova, Yann Luo, Pradosh Mohapatra, Keyur Patel,
+        David Mandelberg, Sandy Murphy, Andy Newton, Yoav Nir, Burak
         Oktenli, Robert Raszuk, Andreas Reuter, Thomas Schmidt, John
         Scudder, Job Snijders, Kotikalapudi Sriram, Ketan Talaulikar,
         Ruediger Volk, Éric Vyncke, Matthias Waehlisch, David Ward,

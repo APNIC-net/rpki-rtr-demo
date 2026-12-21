@@ -5,10 +5,10 @@
 Network Working Group                                            R. Bush
 Internet-Draft                               Arrcus, DRL, & IIJ Research
 Intended status: Standards Track                              R. Austein
-Expires: 21 June 2027                               Dragon Research Labs
+Expires: 24 June 2027                               Dragon Research Labs
                                                              T. Harrison
                                                                    APNIC
-                                                        18 December 2026
+                                                        21 December 2026
 
 
    The Resource Public Key Infrastructure (RPKI) to Router Protocol,
@@ -42,7 +42,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 21 June 2027.
+   This Internet-Draft will expire on 24 June 2027.
 
 Copyright Notice
 
@@ -53,7 +53,7 @@ Copyright Notice
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 1]
+Bush, et al.              Expires 24 June 2027                  [Page 1]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -93,38 +93,38 @@ Table of Contents
    8.  Protocol Sequences  . . . . . . . . . . . . . . . . . . . . .  27
      8.1.  Start or Restart  . . . . . . . . . . . . . . . . . . . .  27
      8.2.  Typical Exchange  . . . . . . . . . . . . . . . . . . . .  28
-     8.3.  No Incremental Update Available . . . . . . . . . . . . .  28
+     8.3.  No Incremental Update Available . . . . . . . . . . . . .  29
      8.4.  Cache Has No Data Available . . . . . . . . . . . . . . .  29
    9.  Cache Restart and Shutdown  . . . . . . . . . . . . . . . . .  30
      9.1.  Cache Restart . . . . . . . . . . . . . . . . . . . . . .  30
-     9.2.  Cache Shutdown  . . . . . . . . . . . . . . . . . . . . .  30
+     9.2.  Cache Shutdown  . . . . . . . . . . . . . . . . . . . . .  31
    10. Transport . . . . . . . . . . . . . . . . . . . . . . . . . .  31
-     10.1.  SSH Transport  . . . . . . . . . . . . . . . . . . . . .  32
+     10.1.  SSH Transport  . . . . . . . . . . . . . . . . . . . . .  33
      10.2.  TLS Transport  . . . . . . . . . . . . . . . . . . . . .  33
      10.3.  TCP MD5 Transport  . . . . . . . . . . . . . . . . . . .  34
-     10.4.  TCP-AO Transport . . . . . . . . . . . . . . . . . . . .  34
-   11. Router-Cache Setup  . . . . . . . . . . . . . . . . . . . . .  34
+     10.4.  TCP-AO Transport . . . . . . . . . . . . . . . . . . . .  35
+   11. Router-Cache Setup  . . . . . . . . . . . . . . . . . . . . .  35
    12. Races, Ordering, and Transactions . . . . . . . . . . . . . .  36
-     12.1.  Races  . . . . . . . . . . . . . . . . . . . . . . . . .  36
+     12.1.  Races  . . . . . . . . . . . . . . . . . . . . . . . . .  37
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 2]
+Bush, et al.              Expires 24 June 2027                  [Page 2]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
-       12.1.1.  IPv4/IPv6 PDUs with Different Origins  . . . . . . .  36
+       12.1.1.  IPv4/IPv6 PDUs with Different Origins  . . . . . . .  37
        12.1.2.  IPv4/IPv6 PDUs for More-Specific Prefixes  . . . . .  37
        12.1.3.  Withdrawal Before Announcement . . . . . . . . . . .  37
      12.2.  Ordering . . . . . . . . . . . . . . . . . . . . . . . .  37
        12.2.1.  IP Prefix PDUs . . . . . . . . . . . . . . . . . . .  38
        12.2.2.  Router Key PDUs  . . . . . . . . . . . . . . . . . .  39
        12.2.3.  ASPA PDUs  . . . . . . . . . . . . . . . . . . . . .  40
-     12.3.  Transactions . . . . . . . . . . . . . . . . . . . . . .  40
+     12.3.  Transactions . . . . . . . . . . . . . . . . . . . . . .  41
      12.4.  Other Considerations . . . . . . . . . . . . . . . . . .  41
    13. Error Codes . . . . . . . . . . . . . . . . . . . . . . . . .  42
-   14. Security Considerations . . . . . . . . . . . . . . . . . . .  43
+   14. Security Considerations . . . . . . . . . . . . . . . . . . .  44
    15. Operational Considerations  . . . . . . . . . . . . . . . . .  45
    16. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  45
    17. Implementation status . . . . . . . . . . . . . . . . . . . .  46
@@ -155,17 +155,17 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    Section 3 describes the deployment structure, and Section 4 then
    presents an operational overview.  The binary payloads of the
-   protocol are formally described in Section 5, and the expected
-   Protocol Data Unit (PDU) sequences are described in Section 8.  The
-   transport protocol options are described in Section 10.  Section 11
-   details how routers and caches are configured to connect and
-   authenticate.  The security and IANA considerations end the document.
+   protocol are formally specified in Section 5, and the expected
+   Protocol Data Unit (PDU) sequences are specified in Section 8.  The
+   options for the transport protocol are described in Section 10.
+   Section 11 details how routers and caches are configured to connect
+   and authenticate.  The security and IANA considerations end the
+   document.
 
 
 
 
-
-Bush, et al.              Expires 21 June 2027                  [Page 3]
+Bush, et al.              Expires 24 June 2027                  [Page 3]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -221,7 +221,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 4]
+Bush, et al.              Expires 24 June 2027                  [Page 4]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -277,7 +277,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 5]
+Bush, et al.              Expires 24 June 2027                  [Page 5]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -333,7 +333,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 6]
+Bush, et al.              Expires 24 June 2027                  [Page 6]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -389,7 +389,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 7]
+Bush, et al.              Expires 24 June 2027                  [Page 7]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -445,7 +445,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 8]
+Bush, et al.              Expires 24 June 2027                  [Page 8]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -501,7 +501,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                  [Page 9]
+Bush, et al.              Expires 24 June 2027                  [Page 9]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -557,7 +557,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 10]
+Bush, et al.              Expires 24 June 2027                 [Page 10]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -613,7 +613,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 11]
+Bush, et al.              Expires 24 June 2027                 [Page 11]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -669,7 +669,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 12]
+Bush, et al.              Expires 24 June 2027                 [Page 12]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -725,7 +725,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 13]
+Bush, et al.              Expires 24 June 2027                 [Page 13]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -761,7 +761,9 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    sent by the client router.  When replying to a Reset Query
    (Section 5.4), the cache sends the set of all data records it has; in
    this case, the announce/withdraw flag in the payload PDUs MUST have
-   the value 1 (announce).
+   the value 1 (announce).  If any such payload PDU has an announce/
+   withdraw flag that is not set to 1, the router MUST respond with an
+   Error Report PDU with Error Code 0 ("Corrupt Data").
 
    In response to a Reset Query, the new value of the Session ID tells
    the router the instance of the cache session for future confirmation.
@@ -779,9 +781,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 14]
+Bush, et al.              Expires 24 June 2027                 [Page 14]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -837,7 +837,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 15]
+Bush, et al.              Expires 24 June 2027                 [Page 15]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -893,7 +893,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 16]
+Bush, et al.              Expires 24 June 2027                 [Page 16]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -949,7 +949,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 17]
+Bush, et al.              Expires 24 June 2027                 [Page 17]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1005,7 +1005,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 18]
+Bush, et al.              Expires 24 June 2027                 [Page 18]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1061,7 +1061,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 19]
+Bush, et al.              Expires 24 June 2027                 [Page 19]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1117,7 +1117,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 20]
+Bush, et al.              Expires 24 June 2027                 [Page 20]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1173,7 +1173,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 21]
+Bush, et al.              Expires 24 June 2027                 [Page 21]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1229,7 +1229,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 22]
+Bush, et al.              Expires 24 June 2027                 [Page 22]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1285,7 +1285,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 23]
+Bush, et al.              Expires 24 June 2027                 [Page 23]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1341,7 +1341,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-Bush, et al.              Expires 21 June 2027                 [Page 24]
+Bush, et al.              Expires 24 June 2027                 [Page 24]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
@@ -1367,6 +1367,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    Of Data PDU that does not comply with this requirement, the router
    MUST send an Error Report PDU with Error Code 0 ("Corrupt Data").
 
+   For both the Refresh Interval and the Retry Interval, setting or
+   using a small value (e.g., 1 second) can interact with the operation
+   of a transport layer using default transport parameters, resulting in
+   failure.
+
+   For additional context on the use of the timing parameters documented
+   in this section, see Section 8.
+
 7.  Protocol Version Negotiation
 
    Once a router has established a transport connection to a cache, it
@@ -1383,36 +1391,34 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    Version C and Error Code 4 ("Unsupported Protocol Version") and
    disconnect the transport, as negotiation is hopeless.
 
+
+
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 25]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    If a cache which supports version C receives a query with Protocol
    Version Q < C, and the cache can support version Q, the cache MUST
    establish the session at protocol version Q, [RFC6810] or [RFC8210],
    and respond with a Cache Response (Section 5.5) of that Protocol
    Version, Q.  The RPKI-to-Router session is then considered open.
 
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 25]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    If the cache which supports C as its highest version receives a query
    of version Q > C, the cache MUST send an Error Report PDU with
    Protocol Version C and Error Code 4.  If the router supports version
    C, the router SHOULD send another query with a Protocol Version Q
    with Q == the version C in the Error Report PDU.  If the router does
-   not support version C, the router MUST abort the transport
+   not support version C, the router MUST terminate the transport
    connection, as negotiation is hopeless.
 
    If the router requests Q == 0 and it still fails with the cache
    responding with an Error Report with Error Code 4, then the router
-   MUST abort the transport connection, as negotiation is hopeless.
+   MUST terminate the transport connection, as negotiation is hopeless.
 
    In any of the downgraded combinations above, the new features of the
    higher version will not be available, and all PDUs MUST have the
@@ -1440,23 +1446,24 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    session.  See Section 5.1 for a discussion of the interaction between
    Protocol Version and Session ID.
 
+
+
+
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 26]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    The configured transport security, the negotiated RPKI-to-Router
    version, etc., MUST NOT be changed once a session has been
    established.  If one side or the other wishes to try a different
    transport, protocol version, etc., it MUST terminate the transport
-   and restart the entire transport and version negotiation process.
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 26]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
+   connection and restart the entire transport and version negotiation
+   process.
 
    If either party receives a PDU for a different Protocol Version once
    the above negotiation completes, that party MUST drop the session;
@@ -1466,7 +1473,10 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    Routers and caches SHOULD log all error reports received and version
    changes enacted in accordance with this section, so as to assist
-   operators in resolving version support/consistency problems.
+   operators in resolving version support/consistency problems.  Routers
+   and caches SHOULD also log any instance where version negotiation
+   fails due to there being no specific version supported by both
+   parties.
 
    Protocol version negotiation is predicated on implementations
    supporting a contiguous sequence of versions of this protocol.
@@ -1496,6 +1506,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    send either a Reset Query or a Serial Query.  A Serial Query would be
    appropriate if the router has unexpired data from a broken session
    with the same cache and remembers the Session ID of that session, in
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 27]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    which case a Serial Query containing the Session ID from the previous
    session will allow the router to bring itself up to date while
    ensuring that the Serial Numbers correspond and that the router and
@@ -1506,13 +1524,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    The Reset Query sequence is also used when the router receives a
    Cache Reset, chooses a new cache, or fears that it has otherwise lost
    its way.
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 27]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    See Section 7 for details on version negotiation.
 
@@ -1546,29 +1557,24 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    This is analogous to DNS NOTIFY in [RFC1996].  The cache MUST rate-
    limit Serial Notifies to no more frequently than one per minute.
 
-   When the transport layer is up and either a timer has gone off in the
-   router or the cache has sent a Serial Notify PDU, the router queries
-   for new data by sending a Serial Query, and the cache sends all data
-   newer than the serial in the Serial Query.
+   When the transport layer is up, and either the timer associated with
+   the Refresh/Retry Interval has expired in the router or the cache has
+   sent a Serial Notify PDU, the router queries for new data by sending
+   a Serial Query, and the cache sends all data newer than the serial in
+   the Serial Query.
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 28]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
 
    To limit the length of time a cache must keep old withdraws, a router
    MUST send either a Serial Query or a Reset Query periodically.  See
    Section 6 for details on the required polling frequency.
 
 8.3.  No Incremental Update Available
-
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 28]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
        Cache                         Router
          ~                             ~
@@ -1613,19 +1619,18 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
              | ------ Error Report ------> | C No Data Available
              ~                             ~
 
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 29]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
                    Figure 15: Cache Has No Data Available
 
    The cache may respond to either a Serial Query or a Reset Query with
    an Error Report PDU with Error Code 2 ("No Data Available") informing
    the router that the cache cannot supply any update at all.  The most
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 29]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    likely cause is that the cache has lost state, perhaps due to a
    restart, and has not yet recovered.  While it is possible that a
    cache might go into such a state without dropping any of its active
@@ -1669,18 +1674,18 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    otherwise.  As elsewhere, the Expire Interval is considered relative
    to the time of receipt from the cache of the last End of Data PDU.
 
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 30]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
 9.2.  Cache Shutdown
 
    The cache MUST send an Error Report PDU with Error Code 13 ("Cache
    Shutdown") to connected client routers when two conditions are met:
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 30]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    *  the cache is about to become unavailable to connected client
       routers; and
@@ -1708,9 +1713,30 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    writing of this document, there is no mandatory-to-implement
    transport which provides authentication and integrity protection.
 
-   To reduce exposure to dropped but non-terminated sessions, both
+   To reduce exposure to dropped but non-terminated connections, both
    caches and routers SHOULD enable keep-alives when available in the
    chosen transport protocol.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 31]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
 
    A transport stall occurs whenever the cache or the router is
    expecting rpki-rtr protocol communication in accordance with this
@@ -1718,33 +1744,25 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    cache or the router experience a transport stall for longer than
    three times the Retry Interval (a la BGP's hold timer being three
    times the keepalive interval), an Error Report PDU with Error Code 10
-   ("Transport Failure") SHOULD be sent and the transport session SHOULD
-   be terminated.  An example situation where the Error Report PDU would
-   not be sent is where the peer is not accepting any further
+   ("Transport Failure") SHOULD be sent and the transport connection
+   SHOULD be terminated.  An example situation where the Error Report
+   PDU would not be sent is where the peer is not accepting any further
    communication (e.g., the peer advertised a TCP RCV.WND [RFC9293] of
    zero).  An example situation where the Error Report PDU would not be
-   sent and the transport session would not be terminated is where the
-   problem is observed by a router, and the peer is the only configured
-   cache for that router.
+   sent and the transport connection would not be terminated is where
+   the problem is observed by a router, and the peer is the only
+   configured cache for that router.
 
    A cache SHOULD NOT use a separate TCP segment for each PDU, but
    rather try to pack PDUs efficiently.
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 31]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    Barring errors, transport connections remain up as long as the cache
    and router remain up and the router is not reconfigured to no longer
    use the cache.
 
-   Should a transport connection be lost for unknown reasons, the router
-   SHOULD try to reestablish one; being careful not to abuse the cache
-   with too many failed requests.
+   Should a transport connection be terminated for unknown reasons, the
+   router SHOULD try to reestablish one; being careful not to abuse the
+   cache with too many failed requests.
 
    It is expected that, when the TCP Authentication Option (TCP-AO)
    [RFC5925] is available on all platforms deployed by operators, it
@@ -1768,6 +1786,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    *  TCP over IPsec transport [RFC4301] over the rpki-rtr port (323).
 
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 32]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    *  Transport Layer Security (TLS) transport [RFC9846] over the rpki-
       rtr-tls port (324); see Section 16.
 
@@ -1786,14 +1812,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    client then invokes the "ssh-userauth" service to authenticate the
    application, as described in the SSH authentication protocol
    [RFC4252].  Once the application has been successfully authenticated,
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 32]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    the client invokes the "ssh-connection" service, also known as the
    SSH connection protocol.
 
@@ -1823,6 +1841,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    used).  Note that earlier versions of the rpki-rtr protocol
    implicitly permitted the use of TLS versions 1.0, 1.1, and 1.2.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 33]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    Client routers using TLS transport MUST present client-side
    certificates to authenticate themselves to the cache in order to
    allow the cache to manage their load by rejecting connections from
@@ -1837,18 +1864,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    MUST include a subjectAltName extension [RFC5280] containing one or
    more iPAddress identities; when authenticating the router's
    certificate, the cache MUST check the IP address of the TLS
-   connection against these iPAddress identities and SHOULD reject the
+   connection against these iPAddress identities and MUST reject the
    connection if none of the iPAddress identities match the connection.
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 33]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    Routers MUST also verify the cache's TLS server certificate, using
    subjectAltName dNSName identities as described in [RFC9525], to avoid
@@ -1880,6 +1897,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    Implementations MUST also support hexadecimal sequences of at least
    32 characters, i.e., 128 bits.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 34]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    Key rollover with TCP MD5 is problematic.  [RFC4808] describes the
    issue and some mitigations.
 
@@ -1898,13 +1924,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    A cache has the public authentication data for each router it is
    configured to support.
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 34]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    A router may be configured to peer with a selection of caches, and a
    cache may be configured to support a selection of routers.  Each must
@@ -1935,6 +1954,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    but MUST keep the data marked as to source, as later updates MUST
    affect the correct data.
 
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 35]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    If data from multiple caches are held, implementations MUST NOT
    distinguish between data sources when performing validation of BGP
    announcements.
@@ -1951,16 +1978,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    caches.  Retaining this data avoids the overhead associated with
    transient reclassification of routes while the data from the new
    cache is being retrieved.
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 35]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    To keep load on Global RPKI services from unnecessary peaks, it is
    recommended that caches which fetch from the Global RPKI not do so
@@ -1992,6 +2009,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    mitigate the effect of these race conditions on clients, and
    Section 12.3 for client implementation approaches to these problems.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 36]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
 12.1.  Races
 
 12.1.1.  IPv4/IPv6 PDUs with Different Origins
@@ -2003,20 +2029,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    only one of those PDUs, then the BGP announcement that is validated
    by the other PDU will be considered invalid until that other PDU is
    received.
-
-
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 36]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
 12.1.2.  IPv4/IPv6 PDUs for More-Specific Prefixes
 
@@ -2054,6 +2066,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    is because those versions did not prescribe a specific ordering for
    PDUs, and the benefits of ordering with respect to race conditions
    are the same for those earlier versions.  An example scenario where
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 37]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    an implementor would use another ordering for earlier protocol
    versions is where the implementation has an existing ordering it uses
    for those versions, and the implementor knows of clients that
@@ -2061,18 +2081,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    The ordering definitions in this section have been modelled on those
    from Section 4.3.3 of [RFC9582].
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 37]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    The ordering defined in this section is a total ordering.  While a
    partial ordering could be defined that had the same benefits as far
@@ -2113,6 +2121,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    with an updt value of 1 precede data elements with an updt value of
    0.  This addresses the problem described in Section 12.1.3.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 38]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    The order of two IP Prefix PDUs with updt values of 1 is determined
    by the first non-equal comparison in the following list.
 
@@ -2121,14 +2138,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    2.  Data elements with a higher mlen value precede data elements with
        a lower mlen value.
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 38]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    3.  Data elements with a higher plen value precede data elements with
        a lower plen value.
@@ -2169,6 +2178,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       (20 octets in length).
 
    spkinfo  The Subject Public Key Info appearing in the PDU, as DER-
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 39]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
       encoded data.
 
    spkinfolen  The number of octets in spkinfo.
@@ -2177,14 +2194,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    updt  The integer 1, if the PDU is an announcement, and the integer
       0, if the PDU is a withdrawal.
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 39]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    The equality or relative order of two Router Key PDUs can be tested
    by comparing their abstract representations.
@@ -2224,6 +2233,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
        an updt value of 0.  This addresses the problem described in
        Section 12.1.3.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 40]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    2.  Data elements with a lower casn value precede data elements with
        a higher casn value.
 
@@ -2232,15 +2250,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    Clients are RECOMMENDED to apply PDUs only on receipt of an End of
    Data PDU.  This implementation approach will ensure that the client
    is unaffected by the problems described in Section 12.1.
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 40]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    While such problems will generally be transient because a subsequent
    PDU received during the same synchronisation attempt should act to
@@ -2264,8 +2273,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    that resetting the session with the same cache is unlikely to fix the
    problem, clients should consider whether terminating the session is
    worthwhile.  For example, if another cache is available, that may
-   weigh in favour of terminating the current session and switching to
-   that other cache.
+   weigh in favour of terminating the current session and associated
+   transport connection and switching to that other cache.
 
    Section 12.1 describes various scenarios where immediate application
    of PDUs can cause problems, depending on the order in which they are
@@ -2282,6 +2291,13 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    the risk of a cache or a client receiving both updates at the same
    time is low.
 
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 41]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    Related to the previous paragraph is the scenario where RPKI objects
    that need to be ordered in a specific way are issued by separate CAs.
    As with non-atomic operations by a single CA, CA operators in this
@@ -2290,13 +2306,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    operations.  CA operators in this situation should consider managing
    all such RPKI objects within a single CA, though, to avoid the
    problems that arise here.
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 41]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    A client that is generally unable to apply PDUs only on receipt of an
    End of Data PDU should consider whether it is possible to implement
@@ -2337,6 +2346,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       not known by the receiver of the PDU.  A session is not
       [re-]established, but data previously learned need not be flushed.
 
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 42]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    5: Unsupported PDU Type (fatal):  If a router receives from the cache
       a PDU of an unknown type, the router responds with an Error Report
       PDU with this error code.
@@ -2346,13 +2363,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       ASN} tuple for an IPv4/IPv6 PDU, or {SKI, AS, Subject Public Key}
       tuple for a Router Key PDU), or Customer Autonomous System for an
       ASPA PDU does not exist in the receiver's database.
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 42]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    7: Duplicate Announcement Received (fatal):  The received PDU has
       Flag=1, but a matching record ({Prefix, Prefix Length, Max Length,
@@ -2392,6 +2402,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    or Error Code 7 ("Duplicate Announcement Received") is relevant, the
    affected party SHOULD send such an error to the other party.  This is
    because there is a chance that the two parties have inconsistent
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 43]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    understandings of the current state, and reinitializing the session
    may remediate that.  However, because the PDU in each scenario is
    idempotent, an implementor may opt simply to ignore the relevant PDU.
@@ -2401,14 +2419,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    Many aspects of security interest are described throughout this
    document.  This section points out issues which may not be obvious in
    other sections.
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 43]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    Cache Peer Identification:  The router initiates a transport
       connection to a cache, which it identifies by either IP address or
@@ -2448,6 +2458,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       offload the cache task to their upstream ISP(s), locality, trust,
       and control are critical issues here.  The cache(s) really should
       be as close, in the sense of controlled and protected (against
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 44]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
       DDoS, MITM) transport, to the router(s) as possible.  It also
       SHOULD be topologically close so that a minimum of validated
       routing data are needed to bootstrap a router's access to a cache.
@@ -2457,15 +2475,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       versa, before any data are exchanged.
 
       Transports which cannot provide the necessary authentication and
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 44]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
       integrity (see Section 10) must rely on network design and
       operational controls to provide protection against spoofing and
       corruption attacks.  As pointed out in Section 10, TCP-AO is the
@@ -2506,6 +2515,13 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    *  Add the following entries to the table, each with this document as
       the reference:
 
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 45]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
                 Error
                 Code    Description
                 -----   ----------------
@@ -2514,13 +2530,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                    11   Ordering Error
                    12   Cache Restart
                    13   Cache Shutdown
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 45]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    The "rpki-rtr-pdu" registry [iana-pdu] under the "Resource Public Key
    Infrastructure (RPKI)" registry group [iana-rpki] has been updated as
@@ -2561,22 +2570,20 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    features.  Readers are advised to note that other implementations may
    exist.
 
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 46]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    According to [RFC7942], "this will allow reviewers and working groups
    to assign due consideration to documents that have the benefit of
    running code, which may serve as evidence of valuable experimentation
    and feedback that have made the implemented protocols more mature.
    It is up to the individual working groups to use this information as
    they see fit".
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 46]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
 17.1.  openrtrd
 
@@ -2618,6 +2625,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               (DTLS)", BCP 195, RFC 9325, DOI 10.17487/RFC9325, November
               2022, <https://www.rfc-editor.org/info/rfc9325>.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 47]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
               Salz, R. and N. Aviram, "New Protocols Using TLS Must
               Require TLS 1.3", BCP 195, RFC 9852, DOI 10.17487/RFC9852,
               July 2026, <https://www.rfc-editor.org/info/rfc9852>.
@@ -2626,14 +2642,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               Snijders, J., Azimov, A., Uskov, E., Bush, R., Housley,
               R., and B. Maddison, "A Profile for Autonomous System
               Provider Authorization", Work in Progress, Internet-Draft,
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 47]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
               draft-ietf-sidrops-aspa-profile-34, 17 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-sidrops-
               aspa-profile-34>.
@@ -2674,6 +2682,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               10646", STD 63, RFC 3629, DOI 10.17487/RFC3629, November
               2003, <https://www.rfc-editor.org/info/rfc3629>.
 
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 48]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    [RFC4252]  Ylonen, T. and C. Lonvick, Ed., "The Secure Shell (SSH)
               Authentication Protocol", RFC 4252, DOI 10.17487/RFC4252,
               January 2006, <https://www.rfc-editor.org/info/rfc4252>.
@@ -2681,14 +2697,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    [RFC4301]  Kent, S. and K. Seo, "Security Architecture for the
               Internet Protocol", RFC 4301, DOI 10.17487/RFC4301,
               December 2005, <https://www.rfc-editor.org/info/rfc4301>.
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 48]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    [RFC5280]  Cooper, D., Santesson, S., Farrell, S., Boeyen, S.,
               Housley, R., and W. Polk, "Internet X.509 Public Key
@@ -2729,6 +2737,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               RFC 8210, DOI 10.17487/RFC8210, September 2017,
               <https://www.rfc-editor.org/info/rfc8210>.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 49]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    [RFC8608]  Turner, S. and O. Borchert, "BGPsec Algorithms, Key
               Formats, and Signature Formats", RFC 8608,
               DOI 10.17487/RFC8608, June 2019,
@@ -2737,14 +2754,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    [RFC8635]  Bush, R., Turner, S., and K. Patel, "Router Keying for
               BGPsec", RFC 8635, DOI 10.17487/RFC8635, August 2019,
               <https://www.rfc-editor.org/info/rfc8635>.
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 49]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
 
    [RFC9525]  Saint-Andre, P. and R. Salz, "Service Identity in TLS",
               RFC 9525, DOI 10.17487/RFC9525, November 2023,
@@ -2784,6 +2793,15 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               Specification", RFC 5905, DOI 10.17487/RFC5905, June 2010,
               <https://www.rfc-editor.org/info/rfc5905>.
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 50]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    [RFC6480]  Lepinski, M. and S. Kent, "An Infrastructure to Support
               Secure Internet Routing", RFC 6480, DOI 10.17487/RFC6480,
               February 2012, <https://www.rfc-editor.org/info/rfc6480>.
@@ -2793,23 +2811,10 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               DOI 10.17487/RFC6481, February 2012,
               <https://www.rfc-editor.org/info/rfc6481>.
 
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 50]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
               Code: The Implementation Status Section", BCP 205,
               RFC 7942, DOI 10.17487/RFC7942, July 2016,
               <https://www.rfc-editor.org/info/rfc7942>.
-
-   [RFC8654]  Bush, R., Patel, K., and D. Ward, "Extended Message
-              Support for BGP", RFC 8654, DOI 10.17487/RFC8654, October
-              2019, <https://www.rfc-editor.org/info/rfc8654>.
 
    [RFC9293]  Eddy, W., Ed., "Transmission Control Protocol (TCP)",
               STD 7, RFC 9293, DOI 10.17487/RFC9293, August 2022,
@@ -2824,15 +2829,15 @@ Acknowledgements
 
    The authors wish to thank Nils Bars, Steve Bellovin, Mike Bishop,
    Oliver Borchert, Mohamed Boucadair, Tim Bruijnzeels, Ben Cartwright-
-   Cox, Ralph Covelli, Roman Danyliw, Rex Fernando, Richard Hansen,
-   Martin Hoffmann, Paul Hoffman, Fabian Holler, Russ Housley, Claudio
-   Jeker, Serge Krier, Jen Linkova, Yann Luo, Pradosh Mohapatra, Keyur
-   Patel, David Mandelberg, Sandy Murphy, Andy Newton, Yoav Nir, Burak
-   Oktenli, Robert Raszuk, Andreas Reuter, Thomas Schmidt, John Scudder,
-   Job Snijders, Kotikalapudi Sriram, Ketan Talaulikar, Ruediger Volk,
-   Éric Vyncke, Matthias Waehlisch, David Ward, and Peter Yee.
-   Particular thanks go to Hannes Gredler for showing us the dangers of
-   unnecessary fields.
+   Cox, Ralph Covelli, Roman Danyliw, Gorry Fairhurst, Rex Fernando,
+   Richard Hansen, Martin Hoffmann, Paul Hoffman, Fabian Holler, Russ
+   Housley, Claudio Jeker, Serge Krier, Jen Linkova, Yann Luo, Pradosh
+   Mohapatra, Keyur Patel, David Mandelberg, Sandy Murphy, Andy Newton,
+   Yoav Nir, Burak Oktenli, Robert Raszuk, Andreas Reuter, Thomas
+   Schmidt, John Scudder, Job Snijders, Kotikalapudi Sriram, Ketan
+   Talaulikar, Ruediger Volk, Éric Vyncke, Matthias Waehlisch, David
+   Ward, and Peter Yee.  Particular thanks go to Hannes Gredler for
+   showing us the dangers of unnecessary fields.
 
    No doubt this list is incomplete.  We apologize to any contributor
    whose name we missed.
@@ -2844,18 +2849,18 @@ Authors' Addresses
    Email: randy@psg.com
 
 
+
+
+
+
+Bush, et al.              Expires 24 June 2027                 [Page 51]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    Rob Austein
    Dragon Research Labs
    Email: sra@hactrn.net
-
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 51]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
    Tom Harrison
@@ -2904,9 +2909,4 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
-
-
-
-
-
-Bush, et al.              Expires 21 June 2027                 [Page 52]
+Bush, et al.              Expires 24 June 2027                 [Page 52]
