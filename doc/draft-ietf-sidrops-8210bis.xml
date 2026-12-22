@@ -1921,10 +1921,25 @@ Cache                         Router
 
       <t>
         Of these more protected protocols, caches and routers SHOULD
-        use TCP-AO transport if possible, and similarly SHOULD avoid
+        use TCP-AO transport if possible, and SHOULD avoid
         TCP MD5 if it is possible to use one of the other options
         instead.
       </t>
+
+      <section title="TCP-AO Transport">
+        <t>
+          Implementations MUST support key lengths of at least 80
+          printable ASCII octets.  Implementations MUST also support
+          hexadecimal sequences of at least 32 characters, i.e., 128
+          bits.  Message Authentication Code (MAC) lengths of at least
+          96 bits MUST be supported, per Section 5.1 of
+          <xref target="RFC5925"/>.
+        </t>
+        <t>
+          The cryptographic algorithms and associated parameters described in
+          <xref target="RFC5926"/> MUST be supported.
+        </t>
+      </section>
 
       <section anchor="SSH" title="SSH Transport">
         <t>
@@ -1963,6 +1978,24 @@ Cache                         Router
 	  authentication MUST NOT be used.  Client routers SHOULD verify
 	  the public key of the cache to avoid MITM attacks.
         </t>
+
+        <t>
+          Best practice with respect to algorithms and ciphers in SSH
+          changes from time to time.  See for example <xref
+          target="RFC10042" />.  Operators should maintain awareness
+          of these sorts of changes.
+        </t>
+      </section>
+
+      <section anchor="ipsec" title="IPsec Transport">
+
+        <t>
+          Best practice with respect to algorithms and ciphers in
+          IPsec changes from time to time.  See for example <xref
+          target="RFC9395" />.  Operators should maintain awareness
+          of these sorts of changes.
+        </t>
+
       </section>
 
       <section title="TLS Transport">
@@ -2017,7 +2050,11 @@ Cache                         Router
             </t>
             <t>
               DNS names in rpki-rtr server certificates SHOULD NOT
-              contain the wildcard character "*".
+              contain the wildcard character "*".  An operator might
+              opt to use a wildcard character in this way where their
+              existing server certificate infrastructure makes use of
+              such characters, and issuing server-specific
+              certificates is difficult or unsupported. 
             </t>
             <t>
               rpki-rtr implementations which use TLS MUST NOT use
@@ -2037,6 +2074,11 @@ Cache                         Router
 
       <section title="TCP MD5 Transport">
         <t>
+          Per earlier comments, TCP MD5 SHOULD NOT be used, except
+          where no other protected transport is available.
+        </t>
+
+        <t>
           If TCP MD5 is used, implementations MUST support key lengths
           of at least 80 printable ASCII octets, per Section 4.5 of
           <xref target="RFC2385"/>.  Implementations MUST also support
@@ -2049,20 +2091,6 @@ Cache                         Router
         </t>
       </section>
 
-      <section title="TCP-AO Transport">
-        <t>
-          Implementations MUST support key lengths of at least 80
-          printable ASCII octets.  Implementations MUST also support
-          hexadecimal sequences of at least 32 characters, i.e., 128
-          bits.  Message Authentication Code (MAC) lengths of at least
-          96 bits MUST be supported, per Section 5.1 of
-          <xref target="RFC5925"/>.
-        </t>
-        <t>
-          The cryptographic algorithms and associated parameters described in
-          <xref target="RFC5926"/> MUST be supported.
-        </t>
-      </section>
 
     </section>
 
@@ -3092,7 +3120,9 @@ Cache                         Router
       <?rfc include="reference.RFC.6481.xml"?>
       <?rfc include="reference.RFC.7942.xml"?>
       <?rfc include="reference.RFC.9293.xml"?>
+      <?rfc include="reference.RFC.9395.xml"?>
       <?rfc include="reference.RFC.9582.xml"?>
+      <?rfc include="reference.RFC.10042.xml"?>
    </references>
 
     <section anchor="Acknowledgements" title="Acknowledgements" numbered="no">
