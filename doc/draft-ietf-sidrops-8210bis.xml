@@ -241,7 +241,7 @@
             maintained across resets of the cache.
           </t>
           <t hangText="Session ID:">
-            A unique identifer for a Serial Number space.  Generated
+            A unique identifier for a Serial Number space.  Generated
             by the cache when it initiates such a space (which might
             be caused by, for example, restart with loss of data).
             This allows a router to resume a session after a transport
@@ -690,7 +690,7 @@
           (<xref target="cacheresponse"/>) if the cache has a
           (possibly null) record of the changes since the Serial Number
           specified by the router, followed by zero or more payload
-          PDUs and an End Of Data PDU (<xref target="eod"/>).
+          PDUs and an End of Data PDU (<xref target="eod"/>).
         </t>
         <t>
           When replying to a Serial Query, the cache MUST return the
@@ -1197,7 +1197,7 @@
 |                                           |
 +-------------------------------------------+
 |                                           |
-|                 AS Number                 |
+|        Autonomous System Number           |
 |                                           |
 +-------------------------------------------+
 |                                           |
@@ -1403,7 +1403,7 @@
         cache, or how long the data are likely to remain valid (or, at
         least, not significantly changed).  For this reason, as well as
         to allow the cache some control over the load placed on it by
-        its client routers, the End Of Data PDU includes three values
+        its client routers, the End of Data PDU includes three values
         that allow the cache to communicate timing parameters to the
         router:
       </t>
@@ -1418,7 +1418,7 @@
             overrides this interval and suggests that the router issue
             an immediate query without waiting for the Refresh
             Interval to expire.  Countdown for this timer starts upon
-            receipt of the containing End Of Data PDU.
+            receipt of the containing End of Data PDU.
             <list style="hanging">
               <t hangText="Minimum allowed value:">1 second.</t>
               <t hangText="Maximum allowed value:">86400 seconds (1 day).</t>
@@ -1447,7 +1447,7 @@
             perform a successful subsequent query.  The router MUST
             NOT retain the data past the time indicated by this
             parameter.  Countdown for this timer starts upon receipt
-            of the containing End Of Data PDU.
+            of the containing End of Data PDU.
             <list style="hanging">
               <t hangText="Minimum allowed value:">600 seconds (10 minutes).</t>
               <t hangText="Maximum allowed value:">172800 seconds (2 days).</t>
@@ -1464,7 +1464,7 @@
       <t>
         Caches MUST set Expire Interval to a value larger than both
         the Refresh Interval and the Retry Interval.  If a router
-        receives an End Of Data PDU that does not comply with this
+        receives an End of Data PDU that does not comply with this
         requirement, the router MUST send an Error Report PDU with
         Error Code 0 ("Corrupt Data").
       </t>
@@ -1966,9 +1966,13 @@ Cache                         Router
         instead.
       </t>
 
+      <t>
+		The following subsections provide more considerations that are applicable only when a given transport is used.
+      </t>
+
       <section title="TCP-AO Transport">
-        <t>
-          Implementations MUST support key lengths of at least 80
+        <t>			
+          When using TCP-AO as transport, implementations MUST support key lengths of at least 80
           printable ASCII octets.  Implementations MUST also support
           hexadecimal sequences of at least 32 characters, i.e., 128
           bits.  Message Authentication Code (MAC) lengths of at least
@@ -2016,12 +2020,12 @@ Cache                         Router
 	  authentication "hostbased" MAY be supported.  Implementations
 	  MAY support password authentication "password".  "None"
 	  authentication MUST NOT be used.  Client routers SHOULD verify
-	  the public key of the cache to avoid MITM attacks.
+	  the public key of the cache to avoid on-path attacks.
         </t>
 
         <t>
           Best practice with respect to algorithms and ciphers in SSH
-          changes from time to time.  See for example <xref
+          changes from time to time.  See, for example, <xref
           target="RFC10042" />.  Operators should maintain awareness
           of these sorts of changes.
         </t>
@@ -2031,7 +2035,7 @@ Cache                         Router
 
         <t>
           Best practice with respect to algorithms and ciphers in
-          IPsec changes from time to time.  See for example <xref
+          IPsec changes from time to time.  See, for example, <xref
           target="RFC9395" />.  Operators should maintain awareness
           of these sorts of changes.
         </t>
@@ -2044,7 +2048,7 @@ Cache                         Router
           When using TLS, the recommendations from <xref
           target="BCP195"/> MUST be followed, and TLS 1.3 MUST be used
           by default (though TLS 1.2 MAY also be used).  Note that
-          earlier versions of the rpki-rtr protocol implicitly permitted
+          earlier versions of the RTR protocol implicitly permitted
           the use of TLS versions 1.0, 1.1, and 1.2.
         </t>
 
@@ -2073,7 +2077,7 @@ Cache                         Router
         <t>
           Routers MUST also verify the cache's TLS server certificate,
           using subjectAltName dNSName identities as described in
-          <xref target="RFC9525"/>, to avoid MITM attacks.  The rules
+          <xref target="RFC9525"/>, to avoid on-path attacks.  The rules
           and guidelines defined in <xref target="RFC9525"/> apply here,
           with the following considerations:
         </t>
@@ -2114,7 +2118,7 @@ Cache                         Router
 
       <section title="TCP MD5 Transport">
         <t>
-          Per earlier comments, TCP MD5 SHOULD NOT be used, except
+          TCP MD5 SHOULD NOT be used, except
           where no other protected transport is available.
         </t>
 
@@ -2937,7 +2941,7 @@ Cache                         Router
             wanting to offload the cache task to their upstream
             ISP(s), locality, trust, and control are critical issues
             here.  The cache(s) really should be as close, in the
-            sense of controlled and protected (against DDoS, MITM)
+            sense of controlled and protected (against DDoS, on-path attacks)
             transport, to the router(s) as possible.  It also SHOULD
             be topologically close so that a minimum of validated
             routing data are needed to bootstrap a router's access to
