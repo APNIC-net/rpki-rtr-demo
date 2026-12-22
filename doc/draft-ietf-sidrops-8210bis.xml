@@ -2988,6 +2988,13 @@ Cache                         Router
 
         </t>
 
+		<t>
+
+			Refer to <xref target="I-D.ietf-sidrops-rtr-yang"/> for
+			a data model to manage RTR protocol.
+
+        </t>
+
     </section>
 
     <section anchor="IANA" title="IANA Considerations">
@@ -3149,6 +3156,7 @@ Cache                         Router
     </references>
 
     <references title="Informative References">
+      <?rfc include="reference.I-D.ietf-sidrops-rtr-yang.xml"?>
       <?rfc include="reference.RFC.1996.xml"?>
       <?rfc include="reference.RFC.4271.xml"?>
       <?rfc include="reference.RFC.4808.xml"?>
