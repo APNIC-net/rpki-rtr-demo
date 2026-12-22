@@ -165,6 +165,44 @@
 	    <t>
 	      The maximum size of a PDU was limited to 65,535 octets.
 	    </t>
+
+            <t>
+
+   	A fatal error now also causes the router to flush all data learned
+      from that cache (<xref target="errorcodes" />).  In RFC 8210, only the session was
+      dropped.
+
+            </t>
+
+            <t>
+
+                Error Code 4 ("Unsupported Protocol Version") is no longer fatal.
+
+            </t>
+
+            <t>
+
+            Error Codes 9 ("ASPA Provider List Error"), 10 ("Transport
+      Failure"), and 11 ("Ordering Error") have been added, together
+      with the handling of a transport stall in Section 9.
+
+            </t>
+
+            <t>
+
+                The router now verifies the unused bits of a prefix
+                (<xref target="ipv4" />).
+
+            </t>
+
+            <t>
+
+                The requirements and considerations for the various
+                transport options have been updated (<xref
+                target="Transport" />).
+
+            </t>
+ 
           </list>
         </t>
       </section>
@@ -3129,7 +3167,7 @@ Cache                         Router
       <t>
         The authors wish to thank Nils Bars, Steve Bellovin, Mike
         Bishop, Oliver Borchert, Mohamed Boucadair, Tim Bruijnzeels,
-        Ben Cartwright-Cox, Ralph Covelli, Roman Danyliw, Gorry
+        Ben Cartwright-Cox, Deb Cooley, Ralph Covelli, Roman Danyliw, Gorry
         Fairhurst, Rex Fernando, Richard Hansen, Martin Hoffmann, Paul
         Hoffman, Fabian Holler, Russ Housley, Claudio Jeker, Serge
         Krier, Jen Linkova, Yann Luo, Pradosh Mohapatra, Keyur Patel,
