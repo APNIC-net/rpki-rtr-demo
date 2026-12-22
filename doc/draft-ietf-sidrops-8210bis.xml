@@ -1966,9 +1966,13 @@ Cache                         Router
         instead.
       </t>
 
+      <t>
+		The following subsections provide more considerations that are applicable only when a given transport is used.
+      </t>
+
       <section title="TCP-AO Transport">
-        <t>
-          Implementations MUST support key lengths of at least 80
+        <t>			
+          When using TCP-AO as transport, implementations MUST support key lengths of at least 80
           printable ASCII octets.  Implementations MUST also support
           hexadecimal sequences of at least 32 characters, i.e., 128
           bits.  Message Authentication Code (MAC) lengths of at least
@@ -2021,7 +2025,7 @@ Cache                         Router
 
         <t>
           Best practice with respect to algorithms and ciphers in SSH
-          changes from time to time.  See for example <xref
+          changes from time to time.  See, for example, <xref
           target="RFC10042" />.  Operators should maintain awareness
           of these sorts of changes.
         </t>
@@ -2031,7 +2035,7 @@ Cache                         Router
 
         <t>
           Best practice with respect to algorithms and ciphers in
-          IPsec changes from time to time.  See for example <xref
+          IPsec changes from time to time.  See, for example, <xref
           target="RFC9395" />.  Operators should maintain awareness
           of these sorts of changes.
         </t>
@@ -2044,7 +2048,7 @@ Cache                         Router
           When using TLS, the recommendations from <xref
           target="BCP195"/> MUST be followed, and TLS 1.3 MUST be used
           by default (though TLS 1.2 MAY also be used).  Note that
-          earlier versions of the rpki-rtr protocol implicitly permitted
+          earlier versions of the RTR protocol implicitly permitted
           the use of TLS versions 1.0, 1.1, and 1.2.
         </t>
 
@@ -2114,7 +2118,7 @@ Cache                         Router
 
       <section title="TCP MD5 Transport">
         <t>
-          Per earlier comments, TCP MD5 SHOULD NOT be used, except
+          TCP MD5 SHOULD NOT be used, except
           where no other protected transport is available.
         </t>
 
