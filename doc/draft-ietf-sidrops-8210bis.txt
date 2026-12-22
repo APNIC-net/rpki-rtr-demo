@@ -135,7 +135,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
      18.1.  Normative References . . . . . . . . . . . . . . . . . .  48
      18.2.  Informative References . . . . . . . . . . . . . . . . .  51
    Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  52
-   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  52
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  53
 
 1.  Introduction
 
@@ -963,8 +963,9 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    The Arbitrary Text field is optional; if not present, the Length of
    Arbitrary Text field MUST be zero.  If Arbitrary Text is present, it
-   MUST be a string in UTF-8 encoding (see [RFC3629]) in the Queen's
-   English.
+   MUST be a string in UTF-8 encoding (see [RFC3629]).  The text will be
+   in natural language, chosen by the cache/router administrator to
+   match its expected audience.
 
    An Error Report PDU MUST NOT be sent as a response to an Error Report
    PDU.  If an erroneous Error Report PDU is received, the session
@@ -1001,7 +1002,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                |         Autonomous System Number          |
                |                                           |
                `-------------------------------------------'
-
 
 
 
@@ -2531,6 +2531,9 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    with the parameters in the End of Data PDU could opt to delay its
    response to the router.
 
+   Refer to [I-D.ietf-sidrops-rtr-yang] for a data model to manage RTR
+   protocol.
+
 16.  IANA Considerations
 
    This section only discusses updates required in the existing IANA
@@ -2558,9 +2561,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    The "rpki-rtr-pdu" registry [iana-pdu] under the "Resource Public Key
    Infrastructure (RPKI)" registry group [iana-rpki] has been updated as
    follows:
-
-
-
 
 
 
@@ -2818,6 +2818,14 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 18.2.  Informative References
 
+   [I-D.ietf-sidrops-rtr-yang]
+              Liu, Y., Lin, C., Roy, J., Wang, H., Haas, J., Liu, H.,
+              and D. Ma, "A YANG Data Model for Resource Public Key
+              Infrastructure (RPKI) to Router Protocol", Work in
+              Progress, Internet-Draft, draft-ietf-sidrops-rtr-yang-15,
+              2 December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-ietf-sidrops-rtr-yang-15>.
+
    [RFC10042] Kampanakis, P., Stebila, D., and T. Hansen, "Post-Quantum/
               Traditional Hybrid Key Exchange with the Module-Lattice-
               Based Key-Encapsulation Mechanism for Use in SSH",
@@ -2841,14 +2849,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               Scheme", RFC 5781, DOI 10.17487/RFC5781, February 2010,
               <https://www.rfc-editor.org/info/rfc5781>.
 
-   [RFC5905]  Mills, D., Martin, J., Ed., Burbank, J., and W. Kasch,
-              "Network Time Protocol Version 4: Protocol and Algorithms
-              Specification", RFC 5905, DOI 10.17487/RFC5905, June 2010,
-              <https://www.rfc-editor.org/info/rfc5905>.
-
-   [RFC6480]  Lepinski, M. and S. Kent, "An Infrastructure to Support
-              Secure Internet Routing", RFC 6480, DOI 10.17487/RFC6480,
-              February 2012, <https://www.rfc-editor.org/info/rfc6480>.
 
 
 
@@ -2857,6 +2857,15 @@ Bush, et al.              Expires 25 June 2027                 [Page 51]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   [RFC5905]  Mills, D., Martin, J., Ed., Burbank, J., and W. Kasch,
+              "Network Time Protocol Version 4: Protocol and Algorithms
+              Specification", RFC 5905, DOI 10.17487/RFC5905, June 2010,
+              <https://www.rfc-editor.org/info/rfc5905>.
+
+   [RFC6480]  Lepinski, M. and S. Kent, "An Infrastructure to Support
+              Secure Internet Routing", RFC 6480, DOI 10.17487/RFC6480,
+              February 2012, <https://www.rfc-editor.org/info/rfc6480>.
 
    [RFC6481]  Huston, G., Loomans, R., and G. Michaelson, "A Profile for
               Resource Certificate Repository Structure", RFC 6481,
@@ -2896,6 +2905,15 @@ Acknowledgements
    David Ward, and Peter Yee.  Particular thanks go to Hannes Gredler
    for showing us the dangers of unnecessary fields.
 
+
+
+
+
+Bush, et al.              Expires 25 June 2027                 [Page 52]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    No doubt this list is incomplete.  We apologize to any contributor
    whose name we missed.
 
@@ -2904,14 +2922,6 @@ Authors' Addresses
    Randy Bush
    Arrcus, DRL, & IIJ Research
    Email: randy@psg.com
-
-
-
-
-
-Bush, et al.              Expires 25 June 2027                 [Page 52]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
    Rob Austein
@@ -2925,16 +2935,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    South Brisbane QLD 4101
    Australia
    Email: tomh@apnic.net
-
-
-
-
-
-
-
-
-
-
 
 
 
