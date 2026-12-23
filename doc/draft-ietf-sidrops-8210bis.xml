@@ -440,7 +440,7 @@
               do not correspond to each other.  The full test for whether Serial
               Numbers correspond requires comparing Protocol
               Version, Session ID, and Serial Number.  To reduce the
-              risk of confusion, caches SHOULD NOT use the same
+              risk of confusion, caches should not use the same
               Session ID across multiple protocol versions, but even
               if they do, routers MUST treat sessions with different
               Protocol Version fields as separate sessions even if
@@ -991,11 +991,11 @@
         <t>
           An Error Report PDU MUST NOT be sent as a response to an
           Error Report PDU.  If an erroneous Error Report PDU is
-          received, the session SHOULD be dropped, because there is a
+          received, the session MUST be dropped, because there is a
           chance that the two parties have inconsistent understandings
           of the current state, and reinitializing the session may
           remediate that.  For similar reasons, if such a PDU is
-          received by a router, the router SHOULD also flush all data
+          received by a router, the router MUST also flush all data
           learned from that cache.  On receiving an erroneous Error
           Report PDU, the receiving party should log that information.
         </t>
@@ -1500,7 +1500,7 @@
         If the cache which supports C as its highest version receives
         a query of version Q &gt; C, the cache MUST send an Error
         Report PDU with Protocol Version C and Error Code 4.  If the
-        router supports version C, the router SHOULD send another
+        router supports version C, the router should send another
         query with a Protocol Version Q with Q == the version C in the
         Error Report PDU.  If the router does not support version C,
         the router MUST terminate the transport connection, as negotiation
@@ -1532,7 +1532,7 @@
         completes.
       </t>
       <t>
-        Caches SHOULD NOT send Serial Notify PDUs before version
+        Caches MUST NOT send Serial Notify PDUs before version
         negotiation completes.  Routers, however, MUST handle such
         notifications (by ignoring them) for backwards compatibility
         with caches serving protocol version 0.
@@ -1557,14 +1557,14 @@
         Version once the above negotiation completes, that party MUST
         drop the session; unless the PDU containing the unexpected
         Protocol Version was itself an Error Report PDU, the party
-        dropping the session SHOULD send an Error Report PDU with Error
+        dropping the session MUST send an Error Report PDU with Error
         Code 8 ("Unexpected Protocol Version").
       </t>
       <t>
-        Routers and caches SHOULD log all error reports received and
+        Routers and caches should log all error reports received and
         version changes enacted in accordance with this section, so as
         to assist operators in resolving version support/consistency
-        problems.  Routers and caches SHOULD also log any instance
+        problems.  Routers and caches should also log any instance
         where version negotiation fails due to there being no specific
         version supported by both parties.
       </t>
@@ -1657,6 +1657,9 @@ Cache                         Router
           earlier than it otherwise might.  This is analogous to DNS
           NOTIFY in <xref target="RFC1996"/>.  The cache MUST rate-limit
           Serial Notifies to no more frequently than one per minute.
+          See <xref target="notify" /> for discussion as to when
+          a cache might not immediately send a Serial Notify PDU when
+          its serial changes.
         </t>
         <t>
           When the transport layer is up, and either the timer
@@ -1704,7 +1707,7 @@ Cache                         Router
           had to expire some old data early.  Regardless of how this
           state arose, the cache replies with a Cache Reset to tell
           the router that it cannot honor the request.  When a router
-          receives this, the router SHOULD attempt to connect to any
+          receives this, the router MUST attempt to connect to any
           more-preferred caches in its cache list. If there are
           no more-preferred caches, it MUST issue a Reset Query and
           get an entire new load from the cache.
@@ -1741,13 +1744,16 @@ Cache                         Router
           cache is still [re]building its database.
         </t>
         <t>
-          When a router receives this kind of error, the router SHOULD
+          When a router receives this kind of error, the router MUST
           attempt to connect to any other caches in its cache list, in
           preference order.  If no other caches are available, the
           router MUST issue periodic Reset Queries until it gets a new
           usable load from the cache.  To avoid placing undue pressure
           on a given cache, a router SHOULD NOT issue such queries more
-          frequently than once per minute.
+          frequently than once per minute.  An example situation where
+          a router would issue such queries more often is where the
+          operator knows out of band that the cache is provisioned to
+          handle the resulting query load.
         </t>
       </section>
 
@@ -1780,13 +1786,13 @@ Cache                         Router
 
       This error code allows a client router to distinguish a cache
       process restart from network problems or other unexpected failures.
-      Client routers SHOULD log this information.
+      Client routers should log this information.
 
         </t>
 
         <t>
 
-        Following a Cache Restart, client routers SHOULD retry
+        Following a Cache Restart, client routers MUST retry
         periodically using the Retry Interval (see <xref
         target="timing" />) previously provided by the cache, or the
         default Retry Interval otherwise.
@@ -1828,13 +1834,15 @@ Cache                         Router
         <t>
       This error code allows a client router to distinguish a deliberate
       cache shutdown from network problems or other unexpected failures.
-      Client routers SHOULD log this information.
+      Client routers should log this information.
         </t>
 
         <t>
       Following a Cache Shutdown, client routers SHOULD retry
       periodically using the default Retry Interval (<xref
-      target="timing" />).
+      target="timing" />).  An example situation where a router would
+      not retry periodically is where the router knows out of band
+      that the shutdown is permanent.
         </t>
 
       </section>
@@ -1863,12 +1871,12 @@ Cache                         Router
         available in the chosen transport protocol.  For TCP
         keep-alives, operators should be aware that the keep-alive
         interval may be such that the keep-alives do not take effect,
-        and therefore do not provide value.  For
-        example, if the default TCP keep-alive interval of at least
-        two hours (<xref target="RFC9293" />) is in effect, and the
-        cache is relying on the default RTR protocol timing parameters
-        (<xref target="timing" />), then the Refresh Interval timer
-        will always expire before a relevant TCP keep-alive timer. 
+        and therefore do not provide value.  For example, if the
+        default TCP keep-alive interval of at least two hours (<xref
+        target="RFC9293" />) is in effect, and the cache is relying on
+        the default RTR protocol timing parameters (<xref
+        target="timing" />), then the Refresh Interval timer will
+        always expire before a relevant TCP keep-alive timer. 
       </t>
       <t>
         A transport stall occurs whenever the cache or the router is
@@ -1890,7 +1898,10 @@ Cache                         Router
       </t>
       <t>
 	A cache SHOULD NOT use a separate TCP segment for each PDU, but
-	rather try to pack PDUs efficiently.
+	rather try to pack PDUs efficiently.  An example situation
+        where a cache would not follow this guidance is where the
+        cache is using a TCP stack that does not support being
+        configured in this way.
       </t>
       <t>
 	Barring errors, transport connections remain up as long as the
@@ -1899,7 +1910,7 @@ Cache                         Router
       </t>
       <t>
 	Should a transport connection be terminated for unknown reasons, the
-	router SHOULD try to reestablish one; being careful not to abuse
+	router MUST try to reestablish one; being careful not to abuse
 	the cache with too many failed requests.
       </t>
       <t>
@@ -1911,13 +1922,14 @@ Cache                         Router
       <t>
         Caches and routers MUST implement unprotected transport over
         TCP using the port number, rpki-rtr (323); see
-        <xref target="IANA"/>.  Operators SHOULD use procedural means,
+        <xref target="IANA"/>.  Operators should use procedural means,
         e.g., access control lists (ACLs), to reduce the exposure to
         authentication issues.
       </t>
       <t>
-        If unprotected TCP is the transport, the cache and routers MUST be
-        on the same trusted and controlled network.
+        If unprotected TCP is the transport, the operator MUST ensure
+        that the cache and routers are on the same trusted and
+        controlled network.
       </t>
       <t>
         If available to the operator, caches and routers MUST use one
@@ -2012,7 +2024,7 @@ Cache                         Router
 	  User authentication "publickey" MUST be supported; host
 	  authentication "hostbased" MAY be supported.  Implementations
 	  MAY support password authentication "password".  "None"
-	  authentication MUST NOT be used.  Client routers SHOULD verify
+	  authentication MUST NOT be used.  Client routers MUST verify
 	  the public key of the cache to avoid on-path attacks.
         </t>
 
@@ -2140,15 +2152,15 @@ Cache                         Router
         A router may be configured to peer with a selection of caches,
         and a cache may be configured to support a selection of
         routers.  Each must have the name of, and authentication data
-        for, each peer.  In addition, in a router, this list has a
-        non-unique preference value for each cache.  This preference
-        is intended to be based on proximity, as approximated by RTT,
-        not trust, preferred belief, et cetera.  The client router
-        attempts to establish a session with each potential serving
-        cache in preference order and then starts to load data from
-        the most preferred cache to which it can connect and
-        authenticate.  The router's list of caches has the following
-        elements:
+        and transport details for, each peer.  In addition, in a
+        router, this list has a non-unique preference value for each
+        cache.  This preference is intended to be based on proximity,
+        as approximated by RTT, not trust, preferred belief, et
+        cetera.  The client router attempts to establish a session
+        with each potential serving cache in preference order and then
+        starts to load data from the most preferred cache to which it
+        can connect and authenticate.  The router's list of caches has
+        the following elements:
         <list style="hanging">
           <t hangText="Preference:">
             An unsigned integer denoting the router's preference to
@@ -2164,6 +2176,10 @@ Cache                         Router
           <t hangText="Router Credential(s):">
             Any credential (such as a private key or certificate)
             needed to authenticate the router's identity to the cache.
+          </t>
+          <t hangText="Transport:">
+            The type of transport that should be used when connecting
+            to the cache.
           </t>
         </list>
       </t>
@@ -2194,7 +2210,10 @@ Cache                         Router
         data from one or more other caches.  Retaining this data
         avoids the overhead associated with transient reclassification
         of routes while the data from the new cache is being
-        retrieved. 
+        retrieved.  An example situation where a client would not
+        retain this data is where it does not have sufficient storage
+        capacity to store simultaneously the data from two separate
+        caches.
       </t>
       <t>
         To keep load on Global RPKI services from unnecessary peaks, it
@@ -2640,7 +2659,9 @@ Cache                         Router
             that those PDUs are not received due to an error during
             the synchronisation attempt.  In that scenario, clients
             SHOULD revert the application of any PDUs received during
-            the failed synchronisation attempt.
+            the failed synchronisation attempt.  An example situation
+            where the client would not do this is where it is
+            impractical due to insufficient system resources.
 
         </t>
 
@@ -2651,7 +2672,7 @@ Cache                         Router
         <t>
 
             A client that applies PDUs transactionally (e.g., on
-            receipt of an End of Data PDU) SHOULD consider limiting
+            receipt of an End of Data PDU) MUST consider limiting
             the period of time for which it will wait for the PDU that
             will close the transaction.  This is especially important
             when initiating or resetting a session, since it may take
@@ -2935,7 +2956,7 @@ Cache                         Router
             ISP(s), locality, trust, and control are critical issues
             here.  The cache(s) really should be as close, in the
             sense of controlled and protected (against DDoS, on-path attacks)
-            transport, to the router(s) as possible.  It also SHOULD
+            transport, to the router(s) as possible.  It also should
             be topologically close so that a minimum of validated
             routing data are needed to bootstrap a router's access to
             a cache.
@@ -2951,10 +2972,6 @@ Cache                         Router
             network design and operational controls to provide protection
             against spoofing and corruption attacks.  As pointed out in
             <xref target="Transport"/>, TCP-AO is the long-term plan.
-            Protocols which provide integrity and authenticity SHOULD be
-            used, and if they cannot, i.e., TCP is used as the transport,
-            the router and cache MUST be on the same trusted, controlled
-            network.
           </t>
         </list>
       </t>
