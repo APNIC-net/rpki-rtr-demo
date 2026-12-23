@@ -3014,6 +3014,12 @@ Cache                         Router
         </t>
 
 		<t>
+			As protocol version negotiation is predicated on implementations
+            supporting a contiguous sequence of RTR versions ("<xref target="version"/>"),
+			operators should plan RTR version upgrade and migration accordingly.
+        </t>
+
+		<t>
 
 			Refer to <xref target="I-D.ietf-sidrops-rtr-yang"/> for
 			a data model for managing RTR protocol
