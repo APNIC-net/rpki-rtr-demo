@@ -61,7 +61,8 @@
       <t>
         This document describes version 2 of the RPKI-to-Router
         protocol. RFC 6810 describes version 0 while RFC 8210
-        describes version 1.
+        describes version 1.  This document updates RFC 6810 and RFC
+        8210.
       </t>
     </abstract>
 
@@ -109,6 +110,12 @@
         new semantics, if deployment experience indicates that they are
         needed.  PDUs are versioned should deployment experience call
         for change.
+      </t>
+
+      <t>
+        This document updates RFC 6810 and RFC 8210 by recommending
+        that implementations of those versions of this protocol use
+        the ordering algorithm defined in this document.
       </t>
 
       <section title="Requirements Language">
@@ -695,9 +702,9 @@
           Serial Number, the cache MUST merge those changes to present
           the simplest possible view of those changes to the router.
           In general, this means that, for any particular prefix-AS
-          pair or Router Key, the data stream will
+          pair, the data stream will
           include at most one announcement followed by at most one
-          withdrawal, and for any particular ASPA Customer ASN, at
+          withdrawal, and for any particular Router Key or ASPA Customer ASN, at
           most one PDU.  If all of the changes cancel out, the data
           stream will not mention the prefix-AS pair, Router Key, or
           ASPA Customer ASN at all.

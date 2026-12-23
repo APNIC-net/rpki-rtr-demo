@@ -26,6 +26,7 @@ Abstract
 
    This document describes version 2 of the RPKI-to-Router protocol.
    RFC 6810 describes version 0 while RFC 8210 describes version 1.
+   This document updates RFC 6810 and RFC 8210.
 
 Status of This Memo
 
@@ -52,7 +53,6 @@ Copyright Notice
 
 
 
-
 Bush, et al.              Expires 26 June 2027                  [Page 1]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
@@ -73,7 +73,7 @@ Table of Contents
      1.1.  Requirements Language . . . . . . . . . . . . . . . . . .   4
      1.2.  Changes from RFC 8210 . . . . . . . . . . . . . . . . . .   4
    2.  Glossary  . . . . . . . . . . . . . . . . . . . . . . . . . .   5
-   3.  Deployment Structure  . . . . . . . . . . . . . . . . . . . .   5
+   3.  Deployment Structure  . . . . . . . . . . . . . . . . . . . .   6
    4.  Operational Overview  . . . . . . . . . . . . . . . . . . . .   6
    5.  Protocol Data Units (PDUs)  . . . . . . . . . . . . . . . . .   7
      5.1.  Fields  . . . . . . . . . . . . . . . . . . . . . . . . .   8
@@ -174,6 +174,10 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    semantics, if deployment experience indicates that they are needed.
    PDUs are versioned should deployment experience call for change.
 
+   This document updates RFC 6810 and RFC 8210 by recommending that
+   implementations of those versions of this protocol use the ordering
+   algorithm defined in this document.
+
 1.1.  Requirements Language
 
    The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
@@ -213,10 +217,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    *  Error Code 4 ("Unsupported Protocol Version") is no longer fatal.
 
-   *  Error Codes 9 ("ASPA Provider List Error"), 10 ("Transport
-      Failure"), and 11 ("Ordering Error") have been added, together
-      with the handling of a transport stall in Section 9.
-
 
 
 
@@ -225,6 +225,10 @@ Bush, et al.              Expires 26 June 2027                  [Page 4]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   *  Error Codes 9 ("ASPA Provider List Error"), 10 ("Transport
+      Failure"), and 11 ("Ordering Error") have been added, together
+      with the handling of a transport stall in Section 9.
 
    *  The requirements and considerations for the various transport
       options have been updated (Section 10).
@@ -267,12 +271,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       this protocol.  IPv4/IPv6 Prefixes, Router Keys, and ASPAs are
       examples of payload PDUs.
 
-3.  Deployment Structure
 
-   Deployment of the RPKI to reach routers has a three-level structure
-   as follows:
 
-   Global RPKI:  The authoritative data of the RPKI are published in a
 
 
 
@@ -282,6 +282,12 @@ Bush, et al.              Expires 26 June 2027                  [Page 5]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
+3.  Deployment Structure
+
+   Deployment of the RPKI to reach routers has a three-level structure
+   as follows:
+
+   Global RPKI:  The authoritative data of the RPKI are published in a
       distributed set of servers at the IANA, RIRs, NIRs, and ISPs (see
       [RFC6481]).
 
@@ -324,12 +330,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    session with a cache or wishes to reset a current relationship, it
    sends a Reset Query to request the full current database.
 
-   The cache responds to the Serial Query with all data changes which
-   took place since the given Serial Number.  This may be the null set,
-   in which case the End of Data PDU (Section 5.7) is still sent.  Note
-   that the Serial Number comparison used to determine "since the given
-   Serial Number" MUST take wrap-around into account; see [RFC1982].
-
 
 
 
@@ -337,6 +337,12 @@ Bush, et al.              Expires 26 June 2027                  [Page 6]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   The cache responds to the Serial Query with all data changes which
+   took place since the given Serial Number.  This may be the null set,
+   in which case the End of Data PDU (Section 5.7) is still sent.  Note
+   that the Serial Number comparison used to determine "since the given
+   Serial Number" MUST take wrap-around into account; see [RFC1982].
 
    While a cache is processing updates from a parent cache or from
    primary RPKI data, those updates are associated with a new Serial
@@ -380,12 +386,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    The exchanges between a cache and a router are sequences of exchanges
    of the following PDUs according to the rules described in Section 8.
 
-   Reserved fields (marked "Reserved" in PDU diagrams) MUST be zero on
-   transmission and MUST be ignored on receipt.
-
-   Values in PDUs are in network byte order.
-
-
 
 
 
@@ -393,6 +393,11 @@ Bush, et al.              Expires 26 June 2027                  [Page 7]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   Reserved fields (marked "Reserved" in PDU diagrams) MUST be zero on
+   transmission and MUST be ignored on receipt.
+
+   Values in PDUs are in network byte order.
 
 5.1.  Fields
 
@@ -431,17 +436,12 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       also at that point flush all data learned from that cache.
 
       Note that sessions are specific to a particular protocol version.
-
-
-
-
-
-
-
-
-
-
-
+      That is, if a cache which supports multiple versions of this
+      protocol happens to use the same Session ID value for multiple
+      protocol versions, and further happens to use the same Serial
+      Number values for two or more sessions using the same Session ID
+      but different Protocol Version values, the Serial Numbers do not
+      correspond to each other.  The full test for whether Serial
 
 
 
@@ -450,12 +450,6 @@ Bush, et al.              Expires 26 June 2027                  [Page 8]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
-      That is, if a cache which supports multiple versions of this
-      protocol happens to use the same Session ID value for multiple
-      protocol versions, and further happens to use the same Serial
-      Number values for two or more sessions using the same Session ID
-      but different Protocol Version values, the Serial Numbers do not
-      correspond to each other.  The full test for whether Serial
       Numbers correspond requires comparing Protocol Version, Session
       ID, and Serial Number.  To reduce the risk of confusion, caches
       should not use the same Session ID across multiple protocol
@@ -498,6 +492,12 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
          or
 
          a seconds-since-epoch timestamp value, such as the low order 16
+         bits of unsigned integer seconds since 1970-01-01T00:00:00Z
+         ignoring leap seconds.
+
+   Length:  A 32-bit unsigned integer which has as its value the count
+
+
 
 
 
@@ -506,10 +506,6 @@ Bush, et al.              Expires 26 June 2027                  [Page 9]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
-         bits of unsigned integer seconds since 1970-01-01T00:00:00Z
-         ignoring leap seconds.
-
-   Length:  A 32-bit unsigned integer which has as its value the count
       of the octets in the entire PDU, including the 8 octets of header
       which includes the Length field.  This length MUST NOT exceed
       65,535 octets.  If a router or a cache receives a PDU with a
@@ -554,6 +550,10 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
       ASPA Customer or Provider.
 
    Subject Key Identifier:  The 20-octet Subject Key Identifier (SKI)
+      value of a router key, as described in [RFC6487].
+
+   Subject Public Key Info:  A variable length field holding a Router
+
 
 
 
@@ -562,9 +562,6 @@ Bush, et al.              Expires 26 June 2027                 [Page 10]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
-      value of a router key, as described in [RFC6487].
-
-   Subject Public Key Info:  A variable length field holding a Router
       Key's subjectPublicKeyInfo value, as described in [RFC8608].  This
       is the full ASN.1 DER [X.690] encoding of the
       subjectPublicKeyInfo, including the ASN.1 tag and length values of
@@ -609,6 +606,9 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
                           Figure 1: Serial Notify
 
+   The cache uses the Serial Notify PDU to notify a router that the
+   cache has new data.
+
 
 
 
@@ -617,9 +617,6 @@ Bush, et al.              Expires 26 June 2027                 [Page 11]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
-
-   The cache uses the Serial Notify PDU to notify a router that the
-   cache has new data.
 
    The Session ID reassures the router that the Serial Numbers it uses
    correspond to those used by the cache, i.e., the cache session has
@@ -669,6 +666,9 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
 
+
+
+
 Bush, et al.              Expires 26 June 2027                 [Page 12]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
@@ -690,11 +690,11 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    and the cache's current Serial Number, the cache MUST merge those
    changes to present the simplest possible view of those changes to the
    router.  In general, this means that, for any particular prefix-AS
-   pair or Router Key, the data stream will include at most one
-   announcement followed by at most one withdrawal, and for any
-   particular ASPA Customer ASN, at most one PDU.  If all of the changes
-   cancel out, the data stream will not mention the prefix-AS pair,
-   Router Key, or ASPA Customer ASN at all.
+   pair, the data stream will include at most one announcement followed
+   by at most one withdrawal, and for any particular Router Key or ASPA
+   Customer ASN, at most one PDU.  If all of the changes cancel out, the
+   data stream will not mention the prefix-AS pair, Router Key, or ASPA
+   Customer ASN at all.
 
    The rationale for this approach is that the entire purpose of the
    RPKI-to-Router protocol is to offload work from the router to the
