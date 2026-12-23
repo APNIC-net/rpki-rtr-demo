@@ -113,9 +113,11 @@
       </t>
 
       <t>
-        This document updates RFC 6810 and RFC 8210 by recommending
+        Given the impact on protocol interoperability, this document updates <xref target="RFC6810"/> by changing
+		the registration policy of the "rpki-rtr-error" registry (<xref target="IANA"/>).
+		Also, this document updates both <xref target="RFC6810"/> and <xref target="RFC8210"/> by recommending
         that implementations of those versions of this protocol use
-        the ordering algorithm defined in this document.
+        the ordering algorithm defined in this document (<xref target="ordering"/>).
       </t>
 
       <section title="Requirements Language">
@@ -177,7 +179,7 @@
             <t>
 
    	A fatal error now also causes the router to flush all data learned
-      from that cache (<xref target="errorcodes" />).  In RFC 8210, only the session was
+      from that cache (<xref target="errorcodes" />).  In <xref target="RFC8210"/>, only the session was
       dropped.
 
             </t>
@@ -3025,9 +3027,9 @@ Cache                         Router
       <t>
         This section only discusses updates required in the existing
         IANA protocol registries to accommodate version 2 of this
-        protocol.  See <xref target="RFC8210"/> for IANA considerations
-        of the previous (version 1) protocol, and <xref
-        target="RFC6810"/> for IANA considerations of the version 0
+        protocol. See <xref target="RFC8210" section="14"/> for IANA considerations
+        of the previous (version 1) protocol and <xref
+        target="RFC6810" section="12"/> for IANA considerations of the version 0
         protocol.
       </t>
       <t>
@@ -3053,8 +3055,8 @@ Cache                         Router
         </artwork>
       </figure></t>
 
-        <t>Change the registration procedure to "RFC Required
-        (Standards Track or Experimental)".</t>
+        <t>Change the registration procedure to "RFC Required" (<xref
+        target="RFC8126" section="4.7"/>).</t>
 
       </list></t>
 
@@ -3174,6 +3176,7 @@ Cache                         Router
       <?rfc include="reference.RFC.6487.xml"?>
       <?rfc include="reference.RFC.6810.xml"?>
       <?rfc include="reference.RFC.6811.xml"?>
+      <?rfc include="reference.RFC.8126.xml"?>
       <?rfc include="reference.RFC.8174.xml"?>
       <?rfc include="reference.RFC.8210.xml"?>
       <?rfc include="reference.RFC.9846.xml"?>
