@@ -113,9 +113,11 @@
       </t>
 
       <t>
-        This document updates RFC 6810 and RFC 8210 by recommending
+        Given the impact on protocol interoperability, this document updates <xref target="RFC6810"/> by changing
+		the registration policy of the "rpki-rtr-error" registry (<xref target="IANA"/>).
+		Also, this document updates both <xref target="RFC6810"/> and <xref target="RFC8210"/> by recommending
         that implementations of those versions of this protocol use
-        the ordering algorithm defined in this document.
+        the ordering algorithm defined in this document (<xref target="ordering"/>).
       </t>
 
       <section title="Requirements Language">
@@ -177,7 +179,7 @@
             <t>
 
    	A fatal error now also causes the router to flush all data learned
-      from that cache (<xref target="errorcodes" />).  In RFC 8210, only the session was
+      from that cache (<xref target="errorcodes" />).  In <xref target="RFC8210"/>, only the session was
       dropped.
 
             </t>
@@ -1934,7 +1936,7 @@ Cache                         Router
         authentication issues.
       </t>
       <t>
-        If unprotected TCP is the transport, the operator MUST ensure
+        If unprotected TCP is the transport, the operator must ensure
         that the cache and routers are on the same trusted and
         controlled network.
       </t>
@@ -1946,16 +1948,16 @@ Cache                         Router
       <t><list style="symbols">
       <t>
         TCP-AO transport <xref target="RFC5925"/> over the rpki-rtr
-        port (323).
+        port number (323).
       </t>
       <t>
         Secure Shell version 2 (SSHv2) transport
-        <xref target="RFC4252"/> over the normal SSH port (22).  For an
+        <xref target="RFC4252"/> over the normal SSH port number (22).  For an
         example, see <xref target="SSH"/>.
       </t>
       <t>
         TCP over IPsec transport
-        <xref target="RFC4301"/> over the rpki-rtr port (323).
+        <xref target="RFC4301"/> over the rpki-rtr port number (323).
       </t>
       <t>
         Transport Layer Security (TLS)
@@ -1964,7 +1966,7 @@ Cache                         Router
       </t>
       <t>
         TCP MD5 transport <xref
-        target="RFC2385"/> over the rpki-rtr port (323).  Note that
+        target="RFC2385"/> over the rpki-rtr port number (323).  Note that
         TCP MD5 has been obsoleted by TCP-AO <xref target="RFC5925"/>.
       </t>
     </list>
@@ -1974,7 +1976,7 @@ Cache                         Router
       <t>
         Of these more protected protocols, caches and routers SHOULD
         use TCP-AO transport if possible, and SHOULD avoid
-        TCP MD5 if it is possible to use one of the other options
+        TCP MD5 if it is possible to use one of the other protected protocols
         instead.
       </t>
 
@@ -3012,6 +3014,12 @@ Cache                         Router
         </t>
 
 		<t>
+			As protocol version negotiation is predicated on implementations
+            supporting a contiguous sequence of RTR versions ("<xref target="version"/>"),
+			operators should plan RTR version upgrade and migration accordingly.
+        </t>
+
+		<t>
 
 			Refer to <xref target="I-D.ietf-sidrops-rtr-yang"/> for
 			a data model for managing RTR protocol
@@ -3025,9 +3033,9 @@ Cache                         Router
       <t>
         This section only discusses updates required in the existing
         IANA protocol registries to accommodate version 2 of this
-        protocol.  See <xref target="RFC8210"/> for IANA considerations
-        of the previous (version 1) protocol, and <xref
-        target="RFC6810"/> for IANA considerations of the version 0
+        protocol. See <xref target="RFC8210" section="14"/> for IANA considerations
+        of the previous (version 1) protocol and <xref
+        target="RFC6810" section="12"/> for IANA considerations of the version 0
         protocol.
       </t>
       <t>
@@ -3053,8 +3061,8 @@ Cache                         Router
         </artwork>
       </figure></t>
 
-        <t>Change the registration procedure to "RFC Required
-        (Standards Track or Experimental)".</t>
+        <t>Change the registration procedure to "RFC Required" (<xref
+        target="RFC8126" section="4.7"/>).</t>
 
       </list></t>
 
@@ -3174,6 +3182,7 @@ Cache                         Router
       <?rfc include="reference.RFC.6487.xml"?>
       <?rfc include="reference.RFC.6810.xml"?>
       <?rfc include="reference.RFC.6811.xml"?>
+      <?rfc include="reference.RFC.8126.xml"?>
       <?rfc include="reference.RFC.8174.xml"?>
       <?rfc include="reference.RFC.8210.xml"?>
       <?rfc include="reference.RFC.9846.xml"?>
