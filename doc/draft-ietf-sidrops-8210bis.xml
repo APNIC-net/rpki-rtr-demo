@@ -1858,9 +1858,17 @@ Cache                         Router
         and integrity protection.
       </t>
       <t>
-        To reduce exposure to dropped but non-terminated connections, both
-        caches and routers SHOULD enable keep-alives when available in
-        the chosen transport protocol.
+        To reduce exposure to dropped but non-terminated connections,
+        both caches and routers SHOULD enable keep-alives when
+        available in the chosen transport protocol.  For TCP
+        keep-alives, operators should be aware that the keep-alive
+        interval may be such that the keep-alives do not take effect,
+        and therefore do not provide value.  For
+        example, if the default TCP keep-alive interval of at least
+        two hours (<xref target="RFC9293" />) is in effect, and the
+        cache is relying on the default RTR protocol timing parameters
+        (<xref target="timing" />), then the Refresh Interval timer
+        will always expire before a relevant TCP keep-alive timer. 
       </t>
       <t>
         A transport stall occurs whenever the cache or the router is
