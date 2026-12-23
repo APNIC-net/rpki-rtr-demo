@@ -1936,7 +1936,7 @@ Cache                         Router
         authentication issues.
       </t>
       <t>
-        If unprotected TCP is the transport, the operator MUST ensure
+        If unprotected TCP is the transport, the operator must ensure
         that the cache and routers are on the same trusted and
         controlled network.
       </t>
