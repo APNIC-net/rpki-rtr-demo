@@ -1948,16 +1948,16 @@ Cache                         Router
       <t><list style="symbols">
       <t>
         TCP-AO transport <xref target="RFC5925"/> over the rpki-rtr
-        port (323).
+        port number (323).
       </t>
       <t>
         Secure Shell version 2 (SSHv2) transport
-        <xref target="RFC4252"/> over the normal SSH port (22).  For an
+        <xref target="RFC4252"/> over the normal SSH port number (22).  For an
         example, see <xref target="SSH"/>.
       </t>
       <t>
         TCP over IPsec transport
-        <xref target="RFC4301"/> over the rpki-rtr port (323).
+        <xref target="RFC4301"/> over the rpki-rtr port number (323).
       </t>
       <t>
         Transport Layer Security (TLS)
@@ -1966,7 +1966,7 @@ Cache                         Router
       </t>
       <t>
         TCP MD5 transport <xref
-        target="RFC2385"/> over the rpki-rtr port (323).  Note that
+        target="RFC2385"/> over the rpki-rtr port number (323).  Note that
         TCP MD5 has been obsoleted by TCP-AO <xref target="RFC5925"/>.
       </t>
     </list>
@@ -1976,7 +1976,7 @@ Cache                         Router
       <t>
         Of these more protected protocols, caches and routers SHOULD
         use TCP-AO transport if possible, and SHOULD avoid
-        TCP MD5 if it is possible to use one of the other options
+        TCP MD5 if it is possible to use one of the other protected protocols
         instead.
       </t>
 
