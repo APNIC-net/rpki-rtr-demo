@@ -100,7 +100,7 @@
         The options for the transport protocol are described in
         <xref target="Transport"/>.  <xref target="Setup"/> details
         how routers and caches are configured to connect and authenticate.
-        The security and IANA considerations end the document.
+	The security, operational, and IANA considerations end the document.
       </t>
 
       <t>
@@ -185,13 +185,6 @@
             Error Codes 9 ("ASPA Provider List Error"), 10 ("Transport
       Failure"), and 11 ("Ordering Error") have been added, together
       with the handling of a transport stall in Section 9.
-
-            </t>
-
-            <t>
-
-                The router now verifies the unused bits of a prefix
-                (<xref target="ipv4" />).
 
             </t>
 
