@@ -4,9 +4,9 @@
 
 Network Working Group                                            R. Bush
 Internet-Draft                               Arrcus, DRL, & IIJ Research
-Intended status: Standards Track                              R. Austein
-Expires: 26 June 2027                               Dragon Research Labs
-                                                             T. Harrison
+Updates: 6810, 8210 (if approved)                             R. Austein
+Intended status: Standards Track                    Dragon Research Labs
+Expires: 26 June 2027                                        T. Harrison
                                                                    APNIC
                                                         23 December 2026
 
@@ -79,7 +79,7 @@ Table of Contents
      5.1.  Fields  . . . . . . . . . . . . . . . . . . . . . . . . .   8
      5.2.  Serial Notify . . . . . . . . . . . . . . . . . . . . . .  11
      5.3.  Serial Query  . . . . . . . . . . . . . . . . . . . . . .  12
-     5.4.  Reset Query . . . . . . . . . . . . . . . . . . . . . . .  14
+     5.4.  Reset Query . . . . . . . . . . . . . . . . . . . . . . .  13
      5.5.  Cache Response  . . . . . . . . . . . . . . . . . . . . .  14
      5.6.  Cache Reset . . . . . . . . . . . . . . . . . . . . . . .  15
      5.7.  End of Data . . . . . . . . . . . . . . . . . . . . . . .  15
@@ -129,7 +129,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    15. Operational Considerations  . . . . . . . . . . . . . . . . .  46
    16. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  46
    17. Implementation status . . . . . . . . . . . . . . . . . . . .  47
-     17.1.  openrtrd . . . . . . . . . . . . . . . . . . . . . . . .  47
+     17.1.  openrtrd . . . . . . . . . . . . . . . . . . . . . . . .  48
      17.2.  rpki-rtr-demo  . . . . . . . . . . . . . . . . . . . . .  48
    18. References  . . . . . . . . . . . . . . . . . . . . . . . . .  48
      18.1.  Normative References . . . . . . . . . . . . . . . . . .  48
@@ -642,7 +642,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
    Depending on the number of routers a given cache is supporting, it
    may not be prudent to send Serial Notify PDUs to all connected
-   routers as soon as new data is received.  Implementations SHOULD
+   routers as soon as new data is received.  Implementations should
    support alternative approaches here, such as specifying a rate at
    which these PDUs may be sent.
 
@@ -696,13 +696,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    cancel out, the data stream will not mention the prefix-AS pair,
    Router Key, or ASPA Customer ASN at all.
 
-   In the data responding to a Serial Query, should the router receive a
-   withdrawal for which it can find no corresponding record, the router
-   SHOULD respond with an Error Report PDU with Error Code 6
-   ("Withdrawal of Unknown Record").  Conversely, if the router receives
-   a duplicate announcement, the router SHOULD respond with an Error
-   Report PDU with Error Code 7 ("Duplicate Announcement Received").
-
    The rationale for this approach is that the entire purpose of the
    RPKI-to-Router protocol is to offload work from the router to the
    cache, and it should therefore be the cache's job to simplify the
@@ -723,16 +716,19 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    that is unknown to the cache, then the cache responds with a Cache
    Reset PDU (Section 5.6).
 
+5.4.  Reset Query
+
+   The format of the Reset Query PDU is depicted in Figure 3.
+
+
+
+
 
 
 Bush, et al.              Expires 26 June 2027                 [Page 13]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
-
-5.4.  Reset Query
-
-   The format of the Reset Query PDU is depicted in Figure 3.
 
                0          8          16         24        31
                .-------------------------------------------.
@@ -769,23 +765,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
                           Figure 4: Cache Response
 
-
-
-
-
-
-
-
-
-
-
-
-
-Bush, et al.              Expires 26 June 2027                 [Page 14]
-
-Internet-Draft           RPKI-to-Router Protocol           December 2026
-
-
    The cache responds to queries with zero or more payload PDUs.  When
    replying to a Serial Query (Section 5.3), the cache sends the set of
    announcements and withdrawals necessary to bring the router's state
@@ -797,11 +776,21 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    withdraw flag that is not set to 1, the router MUST respond with an
    Error Report PDU with Error Code 0 ("Corrupt Data").
 
+
+
+
+
+
+Bush, et al.              Expires 26 June 2027                 [Page 14]
+
+Internet-Draft           RPKI-to-Router Protocol           December 2026
+
+
    In response to a Reset Query, the new value of the Session ID tells
    the router the instance of the cache session for future confirmation.
    In response to a Serial Query, the Session ID being the same
-   reassures the router that the Serial Numbers are commensurate, i.e.,
-   the cache session has not been changed.
+   reassures the router that the Serial Numbers correspond, i.e., the
+   cache session has not been changed.
 
 5.6.  Cache Reset
 
@@ -829,6 +818,17 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 5.7.  End of Data
 
    The format of the End of Data PDU is depicted in Figure 6.
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1424,17 +1424,17 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    higher version will not be available, and all PDUs MUST have the
    negotiated lower version number in their version fields.
 
-   The router MUST ignore any Serial Notify PDUs it might receive from
-   the cache during this initial startup period, regardless of the
-   Protocol Version field in the Serial Notify PDU.  Since Session ID
-   and Serial Number values are specific to a particular protocol
-   version, the values in the notification are not useful to the router.
-   Even if these values were meaningful, the only effect that processing
-   the notification would have would be to trigger exactly the same
-   Reset Query or Serial Query that the router had already sent as part
-   of the not-yet-complete version negotiation process, so there is
-   nothing to be gained by processing Serial Notify PDUs until version
-   negotiation completes.
+   The router MUST ignore any Serial Notify PDUs it receives from the
+   cache during this initial startup period, regardless of the Protocol
+   Version field in the Serial Notify PDU.  Since Session ID and Serial
+   Number values are specific to a particular protocol version, the
+   values in the notification are not useful to the router.  Even if
+   these values were meaningful, the only effect that processing the
+   notification would have would be to trigger exactly the same Reset
+   Query or Serial Query that the router had already sent as part of the
+   not-yet-complete version negotiation process, so there is nothing to
+   be gained by processing Serial Notify PDUs until version negotiation
+   completes.
 
    Caches SHOULD NOT send Serial Notify PDUs before version negotiation
    completes.  Routers, however, MUST handle such notifications (by
@@ -1672,7 +1672,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    session could not be resumed or reinitialized within the Expire
    Interval provided by the cache, or the default Expire Interval
    otherwise.  As elsewhere, the Expire Interval is considered relative
-   to the time of receipt from the cache of the last End of Data PDU.
+   to the time of receipt of the last End of Data PDU from the cache.
 
 
 
@@ -1795,7 +1795,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
    *  Transport Layer Security (TLS) transport [RFC9846] over the rpki-
-      rtr-tls port (324); see Section 16.
+      rtr-tls port (324).
 
    *  TCP MD5 transport [RFC2385] over the rpki-rtr port (323).  Note
       that TCP MD5 has been obsoleted by TCP-AO [RFC5925].
@@ -2198,7 +2198,7 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
        withdrawals.
 
    For both announcement and withdrawal PDUs, the first three
-   comparisons are included so as to address the problem described in
+   comparisons are included so as to mitigate the problem described in
    Section 12.1.2.
 
 12.2.2.  Router Key PDUs
@@ -2320,8 +2320,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    will be possible to order the changes at the CA such that no problems
    occur.  For example, the operator could add a new ROA prior to
    removing an old ROA, allowing enough time between the operations that
-   the risk of a cache or a client receiving both updates at the same
-   time is low.
+   the risk of a cache or a client seeing the removal without having
+   also seen the addition is low.
 
    Related to the previous paragraph is the scenario where RPKI objects
    that need to be ordered in a specific way are issued by separate CAs.
@@ -2539,8 +2539,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    with the parameters in the End of Data PDU could opt to delay its
    response to the router.
 
-   Refer to [I-D.ietf-sidrops-rtr-yang] for a data model to manage RTR
-   protocol.
+   Refer to [I-D.ietf-sidrops-rtr-yang] for a data model for managing
+   RTR protocol services.
 
 16.  IANA Considerations
 
@@ -2565,10 +2565,10 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
                    11   Ordering Error
                    12   Cache Restart
                    13   Cache Shutdown
+   *  Change the registration procedure to "RFC Required (Standards
+      Track or Experimental)".
 
-   The "rpki-rtr-pdu" registry [iana-pdu] under the "Resource Public Key
-   Infrastructure (RPKI)" registry group [iana-rpki] has been updated as
-   follows:
+
 
 
 
@@ -2577,6 +2577,10 @@ Bush, et al.              Expires 26 June 2027                 [Page 46]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+   The "rpki-rtr-pdu" registry [iana-pdu] under the "Resource Public Key
+   Infrastructure (RPKI)" registry group [iana-rpki] has been updated as
+   follows:
 
               Protocol   PDU
               Version    Type  Description
@@ -2620,12 +2624,8 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    It is up to the individual working groups to use this information as
    they see fit".
 
-17.1.  openrtrd
 
-   *  Responsible Organization: The OpenRTRd Project
-   *  Location: https://github.com/openrtrd/openrtrd
-   *  Description: A scalable RTR v2 cache.
-   *  Level of Maturity: This is a beta implementation.
+
 
 
 
@@ -2634,6 +2634,12 @@ Bush, et al.              Expires 26 June 2027                 [Page 47]
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
 
+17.1.  openrtrd
+
+   *  Responsible Organization: The OpenRTRd Project
+   *  Location: https://github.com/openrtrd/openrtrd
+   *  Description: A scalable RTR v2 cache.
+   *  Level of Maturity: This is a beta implementation.
    *  Coverage: This implementation includes all of the features
       described, except for non-standard transport.
    *  Contact Information: Job Snijders, job@bsd.nl; Ralph Covelli,
@@ -2676,12 +2682,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
               Snijders, J., Azimov, A., Uskov, E., Bush, R., Housley,
               R., and B. Maddison, "A Profile for Autonomous System
               Provider Authorization", Work in Progress, Internet-Draft,
-              draft-ietf-sidrops-aspa-profile-34, 17 December 2026,
-              <https://datatracker.ietf.org/doc/html/draft-ietf-sidrops-
-              aspa-profile-34>.
-
-
-
 
 
 
@@ -2689,6 +2689,10 @@ Bush, et al.              Expires 26 June 2027                 [Page 48]
 
 Internet-Draft           RPKI-to-Router Protocol           December 2026
 
+
+              draft-ietf-sidrops-aspa-profile-34, 17 December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-sidrops-
+              aspa-profile-34>.
 
    [I-D.ietf-sidrops-aspa-verification]
               Azimov, A., Bogomazov, E., Bush, R., Patel, K., Snijders,
@@ -2733,10 +2737,6 @@ Internet-Draft           RPKI-to-Router Protocol           December 2026
    [RFC4301]  Kent, S. and K. Seo, "Security Architecture for the
               Internet Protocol", RFC 4301, DOI 10.17487/RFC4301,
               December 2005, <https://www.rfc-editor.org/info/rfc4301>.
-
-
-
-
 
 
 

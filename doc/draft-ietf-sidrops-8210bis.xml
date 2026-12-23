@@ -8,7 +8,8 @@
 <?rfc subcompact="no"?>
 
 <rfc category="std" docName="draft-ietf-sidrops-8210bis-31"
-     submissionType="IETF" ipr="trust200902" version="2" consensus="yes">
+     submissionType="IETF" ipr="trust200902" version="2"
+     consensus="yes" updates="6810, 8210">
 
   <front>
 
@@ -641,7 +642,7 @@
           Depending on the number of routers a given cache is
           supporting, it may not be prudent to send Serial Notify PDUs
           to all connected routers as soon as new data is received.
-          Implementations SHOULD support alternative approaches here,
+          Implementations should support alternative approaches here,
           such as specifying a rate at which these PDUs may be sent.
         </t>
 
@@ -701,22 +702,13 @@
           stream will not mention the prefix-AS pair, Router Key, or
           ASPA Customer ASN at all.
         </t>
-	<t>
-	  In the data responding to a Serial Query, should the router
-	  receive a withdrawal for which it can find no corresponding
-          record, the router SHOULD respond with an Error Report PDU
-          with Error Code 6 ("Withdrawal of Unknown Record").
-          Conversely, if the router receives a duplicate announcement,
-          the router SHOULD respond with an Error Report PDU with
-          Error Code 7 ("Duplicate Announcement Received").
-        </t>
         <t>
           The rationale for this approach is that the entire purpose of
           the RPKI-to-Router protocol is to offload work from the router
           to the cache, and it should therefore be the cache's job to
           simplify the change set, thus reducing work for the router.
         </t>
-
+        
         <t>
 
         If the cache is not able to provide the data required for the
@@ -820,7 +812,7 @@
           tells the router the instance of the cache session for future
           confirmation.  In response to a Serial Query, the Session ID
           being the same reassures the router that the Serial Numbers
-          are commensurate, i.e., the cache session has not been changed.
+          correspond, i.e., the cache session has not been changed.
         </t>
       </section>
 
@@ -1526,7 +1518,7 @@
         the negotiated lower version number in their version fields.
       </t>
       <t>
-        The router MUST ignore any Serial Notify PDUs it might receive
+        The router MUST ignore any Serial Notify PDUs it receives
         from the cache during this initial startup period, regardless of
         the Protocol Version field in the Serial Notify PDU.  Since
         Session ID and Serial Number values are specific to a particular
@@ -1807,8 +1799,8 @@ Cache                         Router
         the session could not be resumed or reinitialized within the
         Expire Interval provided by the cache, or the default Expire
         Interval otherwise.  As elsewhere, the Expire Interval is
-        considered relative to the time of receipt from the cache of
-        the last End of Data PDU.
+        considered relative to the time of receipt of the last End of
+        Data PDU from the cache.
 
         </t>
     
@@ -1941,7 +1933,7 @@ Cache                         Router
       <t>
         Transport Layer Security (TLS)
         transport <xref target="RFC9846"/> over the rpki-rtr-tls port
-        (324); see <xref target="IANA"/>.  
+        (324).
       </t>
       <t>
         TCP MD5 transport <xref
@@ -2477,7 +2469,7 @@ Cache                         Router
             <t>
 
                 For both announcement and withdrawal PDUs, the first
-                three comparisons are included so as to address the
+                three comparisons are included so as to mitigate the
                 problem described in <xref target="more-specifics" />.
 
             </t>
@@ -2692,8 +2684,8 @@ Cache                         Router
             the CA such that no problems occur.  For example, the
             operator could add a new ROA prior to removing an old ROA,
             allowing enough time between the operations that the risk
-            of a cache or a client receiving both updates at the same
-            time is low.
+            of a cache or a client seeing the removal without having
+            also seen the addition is low.
 
         </t>
 
@@ -2990,7 +2982,8 @@ Cache                         Router
 		<t>
 
 			Refer to <xref target="I-D.ietf-sidrops-rtr-yang"/> for
-			a data model to manage RTR protocol.
+			a data model for managing RTR protocol
+                        services.
 
         </t>
 
@@ -3027,6 +3020,9 @@ Cache                         Router
 	     13   Cache Shutdown
         </artwork>
       </figure></t>
+
+        <t>Change the registration procedure to "RFC Required
+        (Standards Track or Experimental)".</t>
 
       </list></t>
 
